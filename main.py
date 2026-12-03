@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 SQLITE_PATH = "tennis.db"
 
-CREATE_TABLE_PG = """
+CREATE_PARTITE_PG = """
 CREATE TABLE IF NOT EXISTS partite (
     id SERIAL PRIMARY KEY,
     data_partita TEXT NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS partite (
 );
 """
 
-CREATE_TABLE_SQLITE = """
+CREATE_PARTITE_SQLITE = """
 CREATE TABLE IF NOT EXISTS partite (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     data_partita TEXT NOT NULL,
@@ -45,6 +45,24 @@ CREATE TABLE IF NOT EXISTS partite (
     vincitore TEXT NOT NULL,
     punti_a INTEGER NOT NULL,
     punti_b INTEGER NOT NULL
+);
+"""
+
+CREATE_GIOCATORI_PG = """
+CREATE TABLE IF NOT EXISTS giocatori (
+    id SERIAL PRIMARY KEY,
+    nome TEXT NOT NULL,
+    cognome TEXT NOT NULL,
+    note TEXT
+);
+"""
+
+CREATE_GIOCATORI_SQLITE = """
+CREATE TABLE IF NOT EXISTS giocatori (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    cognome TEXT NOT NULL,
+    note TEXT
 );
 """
 
@@ -79,7 +97,12 @@ def get_connection():
 def init_db():
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute(CREATE_TABLE_PG if _usa_postgres() else CREATE_TABLE_SQLITE)
+            if _usa_postgres():
+                cur.execute(CREATE_PARTITE_PG)
+                cur.execute(CREATE_GIOCATORI_PG)
+            else:
+                cur.execute(CREATE_PARTITE_SQLITE)
+                cur.execute(CREATE_GIOCATORI_SQLITE)
         conn.commit()
 
 
@@ -99,10 +122,119 @@ app.add_middleware(
 )
 
 
+class GiocatoreCreate(BaseModel):
+    nome: str = Field(..., min_length=1, max_length=60)
+    cognome: str = Field(..., min_length=1, max_length=60)
+    note: Optional[str] = Field(default=None, max_length=300)
+
+
+class GiocatoreOut(BaseModel):
+    id: int
+    nome: str
+    cognome: str
+    note: Optional[str] = None
+    nome_completo: str
+
+
+def _formatta_giocatore(row: dict) -> dict:
+    nome = (row["nome"] or "").strip()
+    cognome = (row["cognome"] or "").strip()
+    note_pulite = (row["note"] or "").strip() or None
+    return {
+        "id": row["id"],
+        "nome": nome,
+        "cognome": cognome,
+        "note": note_pulite,
+        "nome_completo": f"{nome} {cognome}".strip(),
+    }
+
+
+@app.get("/api/giocatori", response_model=list[GiocatoreOut])
+def lista_giocatori():
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, nome, cognome, note
+                FROM giocatori
+                ORDER BY LOWER(cognome) ASC, LOWER(nome) ASC, id ASC
+                """
+            )
+            righe = cur.fetchall()
+    return [_formatta_giocatore(dict(r)) for r in righe]
+
+
+@app.post("/api/giocatori", response_model=GiocatoreOut, status_code=status.HTTP_201_CREATED)
+def crea_giocatore(giocatore: GiocatoreCreate):
+    nome = giocatore.nome.strip()
+    cognome = giocatore.cognome.strip()
+    note = giocatore.note.strip() if giocatore.note and giocatore.note.strip() else None
+
+    if not nome or not cognome:
+        raise HTTPException(status_code=400, detail="Nome e cognome sono obbligatori.")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                _sql(
+                    """
+                    SELECT id FROM giocatori
+                    WHERE LOWER(TRIM(nome)) = LOWER(%s)
+                      AND LOWER(TRIM(cognome)) = LOWER(%s)
+                    """
+                ),
+                (nome, cognome),
+            )
+            esistente = cur.fetchone()
+            if esistente:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Questo giocatore è già presente nell'anagrafica.",
+                )
+
+            if _usa_postgres():
+                cur.execute(
+                    """
+                    INSERT INTO giocatori (nome, cognome, note)
+                    VALUES (%s, %s, %s)
+                    RETURNING id, nome, cognome, note
+                    """,
+                    (nome, cognome, note),
+                )
+                riga = cur.fetchone()
+            else:
+                cur.execute(
+                    _sql("INSERT INTO giocatori (nome, cognome, note) VALUES (%s, %s, %s)"),
+                    (nome, cognome, note),
+                )
+                nuovo_id = cur.lastrowid
+                cur.execute(
+                    "SELECT id, nome, cognome, note FROM giocatori WHERE id = ?",
+                    (nuovo_id,),
+                )
+                riga = cur.fetchone()
+        conn.commit()
+
+    return _formatta_giocatore(dict(riga))
+
+
+@app.delete("/api/giocatori/{giocatore_id}", status_code=status.HTTP_204_NO_CONTENT)
+def elimina_giocatore(giocatore_id: int):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(_sql("DELETE FROM giocatori WHERE id = %s"), (giocatore_id,))
+            eliminati = cur.rowcount
+        conn.commit()
+
+    if eliminati == 0:
+        raise HTTPException(status_code=404, detail="Giocatore non trovato")
+    return None
+
+
 class PartitaCreate(BaseModel):
     data_partita: str = Field(..., min_length=10, max_length=10)  # YYYY-MM-DD
-    giocatore_a: str = Field(..., min_length=1, max_length=50)
-    giocatore_b: str = Field(..., min_length=1, max_length=50)
+    giocatore_a: str = Field(..., min_length=1, max_length=120)
+    giocatore_b: str = Field(..., min_length=1, max_length=120)
     set1_a: int = Field(..., ge=0, le=7)
     set1_b: int = Field(..., ge=0, le=7)
     set2_a: int = Field(..., ge=0, le=7)
@@ -120,6 +252,15 @@ class PartitaOut(PartitaCreate):
 
 def calcola_risultato(p: PartitaCreate) -> tuple[str, int, int]:
     """Calcola i set vinti, determina il vincitore e assegna i punti (3-0 o 2-1)."""
+    p.giocatore_a = p.giocatore_a.strip()
+    p.giocatore_b = p.giocatore_b.strip()
+
+    if p.giocatore_a.lower() == p.giocatore_b.lower():
+        raise HTTPException(
+            status_code=400,
+            detail="Giocatore A e Giocatore B devono essere diversi.",
+        )
+
     if p.set1_a == p.set1_b or p.set2_a == p.set2_b:
         raise HTTPException(status_code=400, detail="Un set non può finire in parità.")
 
