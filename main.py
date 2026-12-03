@@ -12,12 +12,23 @@ from pydantic import BaseModel, Field
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 SQLITE_PATH = "tennis.db"
 
+CategoriaATP = Literal["ATP 250", "ATP 500", "ATP 1000"]
+SuperficieCampo = Literal["Cemento", "Erba", "Terra rossa"]
+
+PUNTI_ATP_PER_CATEGORIA: dict[str, tuple[int, int]] = {
+    "ATP 250": (250, 165),
+    "ATP 500": (500, 330),
+    "ATP 1000": (1000, 650),
+}
+
 CREATE_PARTITE_PG = """
 CREATE TABLE IF NOT EXISTS partite (
     id SERIAL PRIMARY KEY,
     data_partita TEXT NOT NULL,
     giocatore_a TEXT NOT NULL,
     giocatore_b TEXT NOT NULL,
+    categoria_atp TEXT NOT NULL DEFAULT 'ATP 250',
+    superficie TEXT NOT NULL DEFAULT 'Cemento',
     max_set INTEGER NOT NULL DEFAULT 3,
     set1_a INTEGER,
     set1_b INTEGER,
@@ -37,6 +48,8 @@ CREATE TABLE IF NOT EXISTS partite (
     data_partita TEXT NOT NULL,
     giocatore_a TEXT NOT NULL,
     giocatore_b TEXT NOT NULL,
+    categoria_atp TEXT NOT NULL DEFAULT 'ATP 250',
+    superficie TEXT NOT NULL DEFAULT 'Cemento',
     max_set INTEGER NOT NULL DEFAULT 3,
     set1_a INTEGER,
     set1_b INTEGER,
@@ -103,6 +116,12 @@ def init_db():
                 cur.execute(CREATE_PARTITE_PG)
                 cur.execute(CREATE_GIOCATORI_PG)
                 cur.execute(
+                    "ALTER TABLE partite ADD COLUMN IF NOT EXISTS categoria_atp TEXT NOT NULL DEFAULT 'ATP 250'"
+                )
+                cur.execute(
+                    "ALTER TABLE partite ADD COLUMN IF NOT EXISTS superficie TEXT NOT NULL DEFAULT 'Cemento'"
+                )
+                cur.execute(
                     "ALTER TABLE partite ADD COLUMN IF NOT EXISTS max_set INTEGER NOT NULL DEFAULT 3"
                 )
             else:
@@ -110,6 +129,14 @@ def init_db():
                 cur.execute(CREATE_GIOCATORI_SQLITE)
                 cur.execute("PRAGMA table_info(partite)")
                 colonne = [r["name"] for r in cur.fetchall()]
+                if "categoria_atp" not in colonne:
+                    cur.execute(
+                        "ALTER TABLE partite ADD COLUMN categoria_atp TEXT NOT NULL DEFAULT 'ATP 250'"
+                    )
+                if "superficie" not in colonne:
+                    cur.execute(
+                        "ALTER TABLE partite ADD COLUMN superficie TEXT NOT NULL DEFAULT 'Cemento'"
+                    )
                 if "max_set" not in colonne:
                     cur.execute(
                         "ALTER TABLE partite ADD COLUMN max_set INTEGER NOT NULL DEFAULT 3"
@@ -246,6 +273,8 @@ class PartitaCreate(BaseModel):
     data_partita: str = Field(..., min_length=10, max_length=10)  # YYYY-MM-DD
     giocatore_a: str = Field(..., min_length=1, max_length=120)
     giocatore_b: str = Field(..., min_length=1, max_length=120)
+    categoria_atp: CategoriaATP = "ATP 250"
+    superficie: SuperficieCampo = "Cemento"
     max_set: Literal[1, 3] = 3
     set1_a: Optional[int] = Field(default=None, ge=0, le=15)
     set1_b: Optional[int] = Field(default=None, ge=0, le=15)
@@ -263,7 +292,7 @@ class PartitaOut(PartitaCreate):
 
 
 def calcola_risultato(p: PartitaCreate) -> tuple[str, int, int]:
-    """Calcola vincitore e punti per partite da 1 set o al meglio dei 3 set."""
+    """Determina il vincitore (1°) e assegna i punti ATP ufficiali al 1° e 2°."""
     p.giocatore_a = p.giocatore_a.strip()
     p.giocatore_b = p.giocatore_b.strip()
 
@@ -278,16 +307,17 @@ def calcola_risultato(p: PartitaCreate) -> tuple[str, int, int]:
     if p.set1_a == p.set1_b:
         raise HTTPException(status_code=400, detail="Un set non può finire in parità.")
 
+    punti_primo, punti_secondo = PUNTI_ATP_PER_CATEGORIA[p.categoria_atp]
+
     if p.max_set == 1:
         p.set2_a = None
         p.set2_b = None
         p.set3_a = None
         p.set3_b = None
         if p.set1_a > p.set1_b:
-            return p.giocatore_a, 3, 0
-        return p.giocatore_b, 0, 3
+            return p.giocatore_a, punti_primo, punti_secondo
+        return p.giocatore_b, punti_secondo, punti_primo
 
-    # Modalità 3 set (al meglio dei 3 set: vince chi conquista 2 set)
     if p.set2_a is None or p.set2_b is None:
         raise HTTPException(
             status_code=400,
@@ -315,17 +345,13 @@ def calcola_risultato(p: PartitaCreate) -> tuple[str, int, int]:
         p.set3_a = None
         p.set3_b = None
 
-    if set_vinti_a == 2 and set_vinti_b == 0:
-        return p.giocatore_a, 3, 0
-    if set_vinti_b == 2 and set_vinti_a == 0:
-        return p.giocatore_b, 0, 3
-    if set_vinti_a == 2 and set_vinti_b == 1:
-        return p.giocatore_a, 2, 1
-    return p.giocatore_b, 1, 2
+    if set_vinti_a > set_vinti_b:
+        return p.giocatore_a, punti_primo, punti_secondo
+    return p.giocatore_b, punti_secondo, punti_primo
 
 
 def calcola_statistiche_partite(righe: list[dict]) -> dict:
-    """Calcola partite, percentuale vittorie, set, game e punti totali per giocatore."""
+    """Calcola partite, percentuale vittorie, set, game e punti ATP totali per giocatore."""
     stats = {}
 
     def assicura_giocatore(nome: str):
@@ -415,6 +441,8 @@ def crea_partita(partita: PartitaCreate):
         partita.data_partita,
         partita.giocatore_a,
         partita.giocatore_b,
+        partita.categoria_atp,
+        partita.superficie,
         partita.max_set,
         partita.set1_a,
         partita.set1_b,
@@ -433,11 +461,11 @@ def crea_partita(partita: PartitaCreate):
                 cur.execute(
                     """
                     INSERT INTO partite (
-                        data_partita, giocatore_a, giocatore_b, max_set,
+                        data_partita, giocatore_a, giocatore_b, categoria_atp, superficie, max_set,
                         set1_a, set1_b, set2_a, set2_b, set3_a, set3_b,
                         vincitore, punti_a, punti_b
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING *
                     """,
                     params,
@@ -448,11 +476,11 @@ def crea_partita(partita: PartitaCreate):
                     _sql(
                         """
                         INSERT INTO partite (
-                            data_partita, giocatore_a, giocatore_b, max_set,
+                            data_partita, giocatore_a, giocatore_b, categoria_atp, superficie, max_set,
                             set1_a, set1_b, set2_a, set2_b, set3_a, set3_b,
                             vincitore, punti_a, punti_b
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                         """
                     ),
                     params,
@@ -472,6 +500,8 @@ def aggiorna_partita(partita_id: int, partita: PartitaCreate):
         partita.data_partita,
         partita.giocatore_a,
         partita.giocatore_b,
+        partita.categoria_atp,
+        partita.superficie,
         partita.max_set,
         partita.set1_a,
         partita.set1_b,
@@ -494,6 +524,8 @@ def aggiorna_partita(partita_id: int, partita: PartitaCreate):
                     SET data_partita = %s,
                         giocatore_a = %s,
                         giocatore_b = %s,
+                        categoria_atp = %s,
+                        superficie = %s,
                         max_set = %s,
                         set1_a = %s,
                         set1_b = %s,
@@ -518,6 +550,8 @@ def aggiorna_partita(partita_id: int, partita: PartitaCreate):
                         SET data_partita = %s,
                             giocatore_a = %s,
                             giocatore_b = %s,
+                            categoria_atp = %s,
+                            superficie = %s,
                             max_set = %s,
                             set1_a = %s,
                             set1_b = %s,

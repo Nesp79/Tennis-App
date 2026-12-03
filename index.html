@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Sfide Tennis" />
-  <title>Sfide Tennis — Testa a Testa, Statistiche & Storico</title>
+  <title>Sfide Tennis — Testa a Testa, Classifica ATP & Storico</title>
   <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -172,6 +172,7 @@
 
     .card-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
@@ -182,6 +183,12 @@
       margin: 0;
       font-size: 1.05rem;
       font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .editing-pill {
@@ -380,6 +387,78 @@
       border-bottom: none;
     }
 
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .rank-1 {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .rank-2 {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+
+    .rank-3 {
+      background: #ffedd5;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    .cat-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--blue-dark);
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .surf-pill {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .surf-cemento {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .surf-erba {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .surf-terra {
+      background: #ffedd5;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+
     .note-muted {
       color: var(--muted);
       font-style: italic;
@@ -447,9 +526,9 @@
     <header class="header">
       <div>
         <h1>Sfide Tennis — Testa a Testa</h1>
-        <p>Gestione partite, punteggi, statistiche e storico sfide</p>
+        <p>Gestione partite, classifica ATP, statistiche e storico sfide</p>
       </div>
-      <span class="badge-rule">1 o 3 set · Vittoria 3-0 / 2-1</span>
+      <span class="badge-rule">ATP 250 / 500 / 1000 · Cemento, Erba, Terra rossa</span>
     </header>
 
     <!-- RIEPILOGO PUNTI -->
@@ -465,6 +544,31 @@
         <h2 id="nomeCardB">Giocatore B</h2>
         <div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div>
         <div class="player-meta" id="vittorieB">0 vittorie</div>
+      </div>
+    </section>
+
+    <!-- CLASSIFICA GIOCATORI (PUNTI ATP) -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Classifica giocatori</h3>
+        <span class="card-sub">1° / 2° posto: 250/165 · 500/330 · 1000/650</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos.</th>
+              <th>Giocatore</th>
+              <th>Punti ATP</th>
+              <th>Vittorie</th>
+              <th>Partite</th>
+              <th>% Vittorie</th>
+            </tr>
+          </thead>
+          <tbody id="tabellaClassifica">
+            <tr><td colspan="6">Nessun giocatore in classifica.</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -525,7 +629,7 @@
               <th>% Vittorie</th>
               <th>Set (V - P)</th>
               <th>Game (V - P)</th>
-              <th>Punti</th>
+              <th>Punti ATP</th>
             </tr>
           </thead>
           <tbody id="tabellaStatistiche">
@@ -548,12 +652,31 @@
             <input type="date" id="dataPartita" required />
           </div>
           <div class="field">
+            <label for="categoriaAtp">Tipologia partita</label>
+            <select id="categoriaAtp" required>
+              <option value="ATP 250">ATP 250 (1°: 250 pt · 2°: 165 pt)</option>
+              <option value="ATP 500">ATP 500 (1°: 500 pt · 2°: 330 pt)</option>
+              <option value="ATP 1000">ATP 1000 (1°: 1000 pt · 2°: 650 pt)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="superficieCampo">Tipologia di campo</label>
+            <select id="superficieCampo" required>
+              <option value="Cemento">Cemento</option>
+              <option value="Erba">Erba</option>
+              <option value="Terra rossa">Terra rossa</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="maxSet">Set da giocare</label>
             <select id="maxSet" required>
               <option value="3">3 set (2 su 3)</option>
               <option value="1">1 set (partita secca)</option>
             </select>
           </div>
+        </div>
+
+        <div class="row">
           <div class="field">
             <label for="giocatoreA">Giocatore A</label>
             <select id="giocatoreA" required></select>
@@ -609,10 +732,12 @@
           <thead>
             <tr>
               <th>Data</th>
+              <th>Categoria</th>
+              <th>Campo</th>
               <th>Sfida</th>
               <th>Punteggio Set</th>
-              <th>Vincitore</th>
-              <th>Punti</th>
+              <th>Vincitore (1°)</th>
+              <th>Punti ATP</th>
               <th>Azioni</th>
             </tr>
           </thead>
@@ -632,6 +757,9 @@
     const formGiocatore = document.getElementById("formGiocatore");
     const feedbackGiocatore = document.getElementById("feedbackGiocatore");
     const tabellaGiocatori = document.getElementById("tabellaGiocatori");
+    const tabellaClassifica = document.getElementById("tabellaClassifica");
+    const selectCategoriaAtp = document.getElementById("categoriaAtp");
+    const selectSuperficie = document.getElementById("superficieCampo");
     const selectMaxSet = document.getElementById("maxSet");
     const selectA = document.getElementById("giocatoreA");
     const selectB = document.getElementById("giocatoreB");
@@ -696,6 +824,14 @@
       const div = document.createElement("div");
       div.textContent = testo ?? "";
       return div.innerHTML;
+    }
+
+    function badgeSuperficie(superficie) {
+      const val = superficie || "Cemento";
+      let cls = "surf-cemento";
+      if (val === "Erba") cls = "surf-erba";
+      else if (val === "Terra rossa") cls = "surf-terra";
+      return `<span class="surf-pill ${cls}">${escapaHtml(val)}</span>`;
     }
 
     function aggiornaSelectGiocatori(valoreA = null, valoreB = null) {
@@ -824,6 +960,7 @@
           selectB.value = creato.nome_completo;
         }
         aggiornaIntestazioniScoreboard();
+        await caricaStatistiche();
       } catch (_) {
         feedbackGiocatore.textContent = "Errore di rete durante il salvataggio del giocatore.";
         feedbackGiocatore.className = "msg err";
@@ -842,6 +979,7 @@
         feedbackGiocatore.textContent = "Giocatore eliminato dall'anagrafica.";
         feedbackGiocatore.className = "msg ok";
         await caricaGiocatori();
+        await caricaStatistiche();
       } catch (_) {
         feedbackGiocatore.textContent = "Errore di rete durante l'eliminazione.";
         feedbackGiocatore.className = "msg err";
@@ -854,6 +992,8 @@
       badgeModifica.classList.remove("active");
       btnSubmit.textContent = "Salva partita";
       btnAnnulla.style.display = "none";
+      selectCategoriaAtp.value = "ATP 250";
+      selectSuperficie.value = "Cemento";
       selectMaxSet.value = "3";
       aggiornaCampiSetPerModalita();
       ["set1A", "set1B", "set2A", "set2B", "set3A", "set3B"].forEach(id => {
@@ -875,6 +1015,8 @@
 
       editingId = p.id;
       document.getElementById("dataPartita").value = p.data_partita;
+      selectCategoriaAtp.value = p.categoria_atp || "ATP 250";
+      selectSuperficie.value = p.superficie || "Cemento";
       selectMaxSet.value = String(p.max_set ?? 3);
       aggiornaCampiSetPerModalita();
       aggiornaSelectGiocatori(p.giocatore_a, p.giocatore_b);
@@ -896,12 +1038,59 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function renderClassifica(giocatoriStats) {
+      const mappaStats = new Map(giocatoriStats.map(s => [s.giocatore, s]));
+      const nomiCompleti = new Set([
+        ...giocatoriCache.map(g => g.nome_completo),
+        ...giocatoriStats.map(s => s.giocatore)
+      ]);
+
+      const classifica = Array.from(nomiCompleti).map(nome => {
+        const s = mappaStats.get(nome);
+        return {
+          giocatore: nome,
+          punti_totali: s ? s.punti_totali : 0,
+          partite_vinte: s ? s.partite_vinte : 0,
+          partite_giocate: s ? s.partite_giocate : 0,
+          percentuale_vittorie: s ? s.percentuale_vittorie : 0
+        };
+      });
+
+      classifica.sort((a, b) => {
+        if (b.punti_totali !== a.punti_totali) return b.punti_totali - a.punti_totali;
+        if (b.partite_vinte !== a.partite_vinte) return b.partite_vinte - a.partite_vinte;
+        return a.giocatore.localeCompare(b.giocatore, "it");
+      });
+
+      if (classifica.length === 0) {
+        tabellaClassifica.innerHTML = `<tr><td colspan="6">Nessun giocatore in classifica.</td></tr>`;
+        return;
+      }
+
+      tabellaClassifica.innerHTML = classifica.map((item, idx) => {
+        const pos = idx + 1;
+        const rankClass = pos === 1 ? "rank-1" : pos === 2 ? "rank-2" : pos === 3 ? "rank-3" : "";
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankClass}">${pos}°</span></td>
+            <td><strong>${escapaHtml(item.giocatore)}</strong></td>
+            <td><span class="pts-pill">${item.punti_totali} pt</span></td>
+            <td>${item.partite_vinte}</td>
+            <td>${item.partite_giocate}</td>
+            <td>${item.percentuale_vittorie}%</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     async function caricaStatistiche() {
       try {
         const res = await fetch(STATS_URL);
         if (!res.ok) return;
         const statsMap = await res.json();
         const giocatori = Object.values(statsMap);
+
+        renderClassifica(giocatori);
 
         if (giocatori.length === 0) {
           statsBody.innerHTML = `<tr><td colspan="6">Nessun dato disponibile.</td></tr>`;
@@ -965,11 +1154,13 @@
         document.getElementById("cardB").classList.toggle("leader", puntiB > puntiA);
 
         if (partite.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6">Nessuna partita registrata.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8">Nessuna partita registrata.</td></tr>`;
         } else {
           tbody.innerHTML = partite.map(p => `
             <tr>
               <td>${escapaHtml(p.data_partita)}</td>
+              <td><span class="cat-pill">${escapaHtml(p.categoria_atp || "ATP 250")}</span></td>
+              <td>${badgeSuperficie(p.superficie)}</td>
               <td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
               <td><strong>${escapaHtml(formattaPunteggioSet(p))}</strong></td>
               <td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td>
@@ -987,7 +1178,7 @@
         mostraAvvisoRete(
           `Impossibile raggiungere il backend su ${BASE_API}. Verifica che il servizio online sia attivo e che DATABASE_URL sia configurato correttamente.`
         );
-        tbody.innerHTML = `<tr><td colspan="6">In attesa della connessione al server...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8">In attesa della connessione al server...</td></tr>`;
       }
     }
 
@@ -997,6 +1188,8 @@
 
       const valA = selectA.value.trim();
       const valB = selectB.value.trim();
+      const categoriaAtp = selectCategoriaAtp.value;
+      const superficie = selectSuperficie.value;
       const maxSet = parseInt(selectMaxSet.value, 10);
 
       if (!valA || !valB) {
@@ -1022,6 +1215,8 @@
         data_partita: document.getElementById("dataPartita").value,
         giocatore_a: valA,
         giocatore_b: valB,
+        categoria_atp: categoriaAtp,
+        superficie: superficie,
         max_set: maxSet,
         set1_a: s1aRaw !== "" ? parseInt(s1aRaw, 10) : null,
         set1_b: s1bRaw !== "" ? parseInt(s1bRaw, 10) : null,
@@ -1050,7 +1245,7 @@
         }
 
         resettaForm(false);
-        feedback.textContent = isEdit ? "Partita aggiornata e statistiche ricalcolate!" : "Partita salvata e statistiche aggiornate!";
+        feedback.textContent = isEdit ? "Partita aggiornata, punti ATP e classifica ricalcolati!" : "Partita salvata, punti ATP e classifica aggiornati!";
         feedback.className = "msg ok";
         await caricaPartite();
       } catch (_) {
