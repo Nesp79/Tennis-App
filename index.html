@@ -250,6 +250,10 @@
       min-width: 155px;
     }
 
+    .set-box.disabled-set {
+      opacity: 0.5;
+    }
+
     .set-inputs {
       display: flex;
       align-items: center;
@@ -445,7 +449,7 @@
         <h1>Sfide Tennis — Testa a Testa</h1>
         <p>Gestione partite, punteggi, statistiche e storico sfide</p>
       </div>
-      <span class="badge-rule">2 set su 3 · Vittoria 3-0 / 2-1</span>
+      <span class="badge-rule">1 o 3 set · Vittoria 3-0 / 2-1</span>
     </header>
 
     <!-- RIEPILOGO PUNTI -->
@@ -544,6 +548,13 @@
             <input type="date" id="dataPartita" required />
           </div>
           <div class="field">
+            <label for="maxSet">Set da giocare</label>
+            <select id="maxSet" required>
+              <option value="3">3 set (2 su 3)</option>
+              <option value="1">1 set (partita secca)</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="giocatoreA">Giocatore A</label>
             <select id="giocatoreA" required></select>
           </div>
@@ -554,15 +565,15 @@
         </div>
 
         <div class="row">
-          <div class="set-box">
+          <div class="set-box" id="boxSet1">
             <label>1° Set (A - B)</label>
             <div class="set-inputs">
-              <input type="number" id="set1A" inputmode="numeric" min="0" max="7" required />
+              <input type="number" id="set1A" inputmode="numeric" min="0" max="15" required />
               <span class="sep">-</span>
-              <input type="number" id="set1B" inputmode="numeric" min="0" max="7" required />
+              <input type="number" id="set1B" inputmode="numeric" min="0" max="15" required />
             </div>
           </div>
-          <div class="set-box">
+          <div class="set-box" id="boxSet2">
             <label>2° Set (A - B)</label>
             <div class="set-inputs">
               <input type="number" id="set2A" inputmode="numeric" min="0" max="7" required />
@@ -570,7 +581,7 @@
               <input type="number" id="set2B" inputmode="numeric" min="0" max="7" required />
             </div>
           </div>
-          <div class="set-box">
+          <div class="set-box" id="boxSet3">
             <label>3° Set / Tie-break (se 1-1)</label>
             <div class="set-inputs">
               <input type="number" id="set3A" inputmode="numeric" min="0" max="15" />
@@ -621,8 +632,16 @@
     const formGiocatore = document.getElementById("formGiocatore");
     const feedbackGiocatore = document.getElementById("feedbackGiocatore");
     const tabellaGiocatori = document.getElementById("tabellaGiocatori");
+    const selectMaxSet = document.getElementById("maxSet");
     const selectA = document.getElementById("giocatoreA");
     const selectB = document.getElementById("giocatoreB");
+
+    const boxSet2 = document.getElementById("boxSet2");
+    const boxSet3 = document.getElementById("boxSet3");
+    const set2A = document.getElementById("set2A");
+    const set2B = document.getElementById("set2B");
+    const set3A = document.getElementById("set3A");
+    const set3B = document.getElementById("set3B");
 
     const form = document.getElementById("formPartita");
     const tbody = document.getElementById("tabellaPartite");
@@ -638,6 +657,30 @@
     let editingId = null;
 
     document.getElementById("dataPartita").valueAsDate = new Date();
+
+    function aggiornaCampiSetPerModalita() {
+      const isUnoSet = parseInt(selectMaxSet.value, 10) === 1;
+
+      set2A.required = !isUnoSet;
+      set2B.required = !isUnoSet;
+      set2A.disabled = isUnoSet;
+      set2B.disabled = isUnoSet;
+      boxSet2.classList.toggle("disabled-set", isUnoSet);
+
+      set3A.disabled = isUnoSet;
+      set3B.disabled = isUnoSet;
+      boxSet3.classList.toggle("disabled-set", isUnoSet);
+
+      if (isUnoSet) {
+        set2A.value = "";
+        set2B.value = "";
+        set3A.value = "";
+        set3B.value = "";
+      }
+    }
+
+    selectMaxSet.addEventListener("change", aggiornaCampiSetPerModalita);
+    aggiornaCampiSetPerModalita();
 
     function mostraAvvisoRete(messaggio) {
       netAlert.textContent = messaggio;
@@ -811,6 +854,8 @@
       badgeModifica.classList.remove("active");
       btnSubmit.textContent = "Salva partita";
       btnAnnulla.style.display = "none";
+      selectMaxSet.value = "3";
+      aggiornaCampiSetPerModalita();
       ["set1A", "set1B", "set2A", "set2B", "set3A", "set3B"].forEach(id => {
         document.getElementById(id).value = "";
       });
@@ -830,13 +875,15 @@
 
       editingId = p.id;
       document.getElementById("dataPartita").value = p.data_partita;
+      selectMaxSet.value = String(p.max_set ?? 3);
+      aggiornaCampiSetPerModalita();
       aggiornaSelectGiocatori(p.giocatore_a, p.giocatore_b);
       selectA.value = p.giocatore_a;
       selectB.value = p.giocatore_b;
-      document.getElementById("set1A").value = p.set1_a;
-      document.getElementById("set1B").value = p.set1_b;
-      document.getElementById("set2A").value = p.set2_a;
-      document.getElementById("set2B").value = p.set2_b;
+      document.getElementById("set1A").value = p.set1_a ?? "";
+      document.getElementById("set1B").value = p.set1_b ?? "";
+      document.getElementById("set2A").value = p.set2_a ?? "";
+      document.getElementById("set2B").value = p.set2_b ?? "";
       document.getElementById("set3A").value = p.set3_a ?? "";
       document.getElementById("set3B").value = p.set3_b ?? "";
 
@@ -876,6 +923,16 @@
       }
     }
 
+    function formattaPunteggioSet(p) {
+      const maxSet = p.max_set ?? 3;
+      if (maxSet === 1) {
+        return `${p.set1_a}-${p.set1_b} (1 set)`;
+      }
+      const set2Str = (p.set2_a !== null && p.set2_b !== null) ? `, ${p.set2_a}-${p.set2_b}` : "";
+      const set3Str = (p.set3_a !== null && p.set3_b !== null) ? `, ${p.set3_a}-${p.set3_b}` : "";
+      return `${p.set1_a}-${p.set1_b}${set2Str}${set3Str}`;
+    }
+
     async function caricaPartite() {
       try {
         const res = await fetch(API_URL);
@@ -910,22 +967,19 @@
         if (partite.length === 0) {
           tbody.innerHTML = `<tr><td colspan="6">Nessuna partita registrata.</td></tr>`;
         } else {
-          tbody.innerHTML = partite.map(p => {
-            const set3Str = (p.set3_a !== null && p.set3_b !== null) ? `, ${p.set3_a}-${p.set3_b}` : "";
-            return `
-              <tr>
-                <td>${escapaHtml(p.data_partita)}</td>
-                <td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
-                <td><strong>${p.set1_a}-${p.set1_b}, ${p.set2_a}-${p.set2_b}${set3Str}</strong></td>
-                <td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td>
-                <td><span class="pts-pill">${p.punti_a} - ${p.punti_b}</span></td>
-                <td>
-                  <button class="btn-edit" onclick="iniziaModifica(${p.id})">Modifica</button>
-                  <button class="btn-del" onclick="eliminaPartita(${p.id})">Elimina</button>
-                </td>
-              </tr>
-            `;
-          }).join("");
+          tbody.innerHTML = partite.map(p => `
+            <tr>
+              <td>${escapaHtml(p.data_partita)}</td>
+              <td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
+              <td><strong>${escapaHtml(formattaPunteggioSet(p))}</strong></td>
+              <td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td>
+              <td><span class="pts-pill">${p.punti_a} - ${p.punti_b}</span></td>
+              <td>
+                <button class="btn-edit" onclick="iniziaModifica(${p.id})">Modifica</button>
+                <button class="btn-del" onclick="eliminaPartita(${p.id})">Elimina</button>
+              </td>
+            </tr>
+          `).join("");
         }
 
         await caricaStatistiche();
@@ -943,6 +997,7 @@
 
       const valA = selectA.value.trim();
       const valB = selectB.value.trim();
+      const maxSet = parseInt(selectMaxSet.value, 10);
 
       if (!valA || !valB) {
         feedback.textContent = "Seleziona entrambi i giocatori (aggiungili prima in anagrafica se manca qualcuno).";
@@ -956,19 +1011,24 @@
         return;
       }
 
-      const s3a = document.getElementById("set3A").value;
-      const s3b = document.getElementById("set3B").value;
+      const s1aRaw = document.getElementById("set1A").value;
+      const s1bRaw = document.getElementById("set1B").value;
+      const s2aRaw = set2A.value;
+      const s2bRaw = set2B.value;
+      const s3aRaw = set3A.value;
+      const s3bRaw = set3B.value;
 
       const payload = {
         data_partita: document.getElementById("dataPartita").value,
         giocatore_a: valA,
         giocatore_b: valB,
-        set1_a: parseInt(document.getElementById("set1A").value, 10),
-        set1_b: parseInt(document.getElementById("set1B").value, 10),
-        set2_a: parseInt(document.getElementById("set2A").value, 10),
-        set2_b: parseInt(document.getElementById("set2B").value, 10),
-        set3_a: s3a !== "" ? parseInt(s3a, 10) : null,
-        set3_b: s3b !== "" ? parseInt(s3b, 10) : null
+        max_set: maxSet,
+        set1_a: s1aRaw !== "" ? parseInt(s1aRaw, 10) : null,
+        set1_b: s1bRaw !== "" ? parseInt(s1bRaw, 10) : null,
+        set2_a: maxSet === 3 && s2aRaw !== "" ? parseInt(s2aRaw, 10) : null,
+        set2_b: maxSet === 3 && s2bRaw !== "" ? parseInt(s2bRaw, 10) : null,
+        set3_a: maxSet === 3 && s3aRaw !== "" ? parseInt(s3aRaw, 10) : null,
+        set3_b: maxSet === 3 && s3bRaw !== "" ? parseInt(s3bRaw, 10) : null
       };
 
       const isEdit = editingId !== null;

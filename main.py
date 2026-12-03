@@ -1,6 +1,6 @@
 import os
 from contextlib import asynccontextmanager
-from typing import Optional
+from typing import Literal, Optional
 
 import psycopg
 from fastapi import FastAPI, HTTPException, status
@@ -18,10 +18,11 @@ CREATE TABLE IF NOT EXISTS partite (
     data_partita TEXT NOT NULL,
     giocatore_a TEXT NOT NULL,
     giocatore_b TEXT NOT NULL,
-    set1_a INTEGER NOT NULL,
-    set1_b INTEGER NOT NULL,
-    set2_a INTEGER NOT NULL,
-    set2_b INTEGER NOT NULL,
+    max_set INTEGER NOT NULL DEFAULT 3,
+    set1_a INTEGER,
+    set1_b INTEGER,
+    set2_a INTEGER,
+    set2_b INTEGER,
     set3_a INTEGER,
     set3_b INTEGER,
     vincitore TEXT NOT NULL,
@@ -36,10 +37,11 @@ CREATE TABLE IF NOT EXISTS partite (
     data_partita TEXT NOT NULL,
     giocatore_a TEXT NOT NULL,
     giocatore_b TEXT NOT NULL,
-    set1_a INTEGER NOT NULL,
-    set1_b INTEGER NOT NULL,
-    set2_a INTEGER NOT NULL,
-    set2_b INTEGER NOT NULL,
+    max_set INTEGER NOT NULL DEFAULT 3,
+    set1_a INTEGER,
+    set1_b INTEGER,
+    set2_a INTEGER,
+    set2_b INTEGER,
     set3_a INTEGER,
     set3_b INTEGER,
     vincitore TEXT NOT NULL,
@@ -100,9 +102,18 @@ def init_db():
             if _usa_postgres():
                 cur.execute(CREATE_PARTITE_PG)
                 cur.execute(CREATE_GIOCATORI_PG)
+                cur.execute(
+                    "ALTER TABLE partite ADD COLUMN IF NOT EXISTS max_set INTEGER NOT NULL DEFAULT 3"
+                )
             else:
                 cur.execute(CREATE_PARTITE_SQLITE)
                 cur.execute(CREATE_GIOCATORI_SQLITE)
+                cur.execute("PRAGMA table_info(partite)")
+                colonne = [r["name"] for r in cur.fetchall()]
+                if "max_set" not in colonne:
+                    cur.execute(
+                        "ALTER TABLE partite ADD COLUMN max_set INTEGER NOT NULL DEFAULT 3"
+                    )
         conn.commit()
 
 
@@ -235,10 +246,11 @@ class PartitaCreate(BaseModel):
     data_partita: str = Field(..., min_length=10, max_length=10)  # YYYY-MM-DD
     giocatore_a: str = Field(..., min_length=1, max_length=120)
     giocatore_b: str = Field(..., min_length=1, max_length=120)
-    set1_a: int = Field(..., ge=0, le=7)
-    set1_b: int = Field(..., ge=0, le=7)
-    set2_a: int = Field(..., ge=0, le=7)
-    set2_b: int = Field(..., ge=0, le=7)
+    max_set: Literal[1, 3] = 3
+    set1_a: Optional[int] = Field(default=None, ge=0, le=15)
+    set1_b: Optional[int] = Field(default=None, ge=0, le=15)
+    set2_a: Optional[int] = Field(default=None, ge=0, le=7)
+    set2_b: Optional[int] = Field(default=None, ge=0, le=7)
     set3_a: Optional[int] = Field(default=None, ge=0, le=15)
     set3_b: Optional[int] = Field(default=None, ge=0, le=15)
 
@@ -251,7 +263,7 @@ class PartitaOut(PartitaCreate):
 
 
 def calcola_risultato(p: PartitaCreate) -> tuple[str, int, int]:
-    """Calcola i set vinti, determina il vincitore e assegna i punti (3-0 o 2-1)."""
+    """Calcola vincitore e punti per partite da 1 set o al meglio dei 3 set."""
     p.giocatore_a = p.giocatore_a.strip()
     p.giocatore_b = p.giocatore_b.strip()
 
@@ -261,7 +273,27 @@ def calcola_risultato(p: PartitaCreate) -> tuple[str, int, int]:
             detail="Giocatore A e Giocatore B devono essere diversi.",
         )
 
-    if p.set1_a == p.set1_b or p.set2_a == p.set2_b:
+    if p.set1_a is None or p.set1_b is None:
+        raise HTTPException(status_code=400, detail="Il punteggio del 1° set è obbligatorio.")
+    if p.set1_a == p.set1_b:
+        raise HTTPException(status_code=400, detail="Un set non può finire in parità.")
+
+    if p.max_set == 1:
+        p.set2_a = None
+        p.set2_b = None
+        p.set3_a = None
+        p.set3_b = None
+        if p.set1_a > p.set1_b:
+            return p.giocatore_a, 3, 0
+        return p.giocatore_b, 0, 3
+
+    # Modalità 3 set (al meglio dei 3 set: vince chi conquista 2 set)
+    if p.set2_a is None or p.set2_b is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Per partite da 3 set è obbligatorio inserire anche il 2° set.",
+        )
+    if p.set2_a == p.set2_b:
         raise HTTPException(status_code=400, detail="Un set non può finire in parità.")
 
     set_vinti_a = (1 if p.set1_a > p.set1_b else 0) + (1 if p.set2_a > p.set2_b else 0)
@@ -327,12 +359,14 @@ def calcola_statistiche_partite(righe: list[dict]) -> dict:
         elif r["vincitore"] == b:
             stats[b]["partite_vinte"] += 1
 
-        coppie_set = [
-            (r["set1_a"], r["set1_b"]),
-            (r["set2_a"], r["set2_b"]),
-        ]
-        if r["set3_a"] is not None and r["set3_b"] is not None:
-            coppie_set.append((r["set3_a"], r["set3_b"]))
+        coppie_set = []
+        if r["set1_a"] is not None and r["set1_b"] is not None:
+            coppie_set.append((r["set1_a"], r["set1_b"]))
+        if r.get("max_set", 3) == 3:
+            if r["set2_a"] is not None and r["set2_b"] is not None:
+                coppie_set.append((r["set2_a"], r["set2_b"]))
+            if r["set3_a"] is not None and r["set3_b"] is not None:
+                coppie_set.append((r["set3_a"], r["set3_b"]))
 
         for ga, gb in coppie_set:
             stats[a]["game_vinti"] += ga
@@ -381,6 +415,7 @@ def crea_partita(partita: PartitaCreate):
         partita.data_partita,
         partita.giocatore_a,
         partita.giocatore_b,
+        partita.max_set,
         partita.set1_a,
         partita.set1_b,
         partita.set2_a,
@@ -398,11 +433,11 @@ def crea_partita(partita: PartitaCreate):
                 cur.execute(
                     """
                     INSERT INTO partite (
-                        data_partita, giocatore_a, giocatore_b,
+                        data_partita, giocatore_a, giocatore_b, max_set,
                         set1_a, set1_b, set2_a, set2_b, set3_a, set3_b,
                         vincitore, punti_a, punti_b
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING *
                     """,
                     params,
@@ -413,11 +448,11 @@ def crea_partita(partita: PartitaCreate):
                     _sql(
                         """
                         INSERT INTO partite (
-                            data_partita, giocatore_a, giocatore_b,
+                            data_partita, giocatore_a, giocatore_b, max_set,
                             set1_a, set1_b, set2_a, set2_b, set3_a, set3_b,
                             vincitore, punti_a, punti_b
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                         """
                     ),
                     params,
@@ -437,6 +472,7 @@ def aggiorna_partita(partita_id: int, partita: PartitaCreate):
         partita.data_partita,
         partita.giocatore_a,
         partita.giocatore_b,
+        partita.max_set,
         partita.set1_a,
         partita.set1_b,
         partita.set2_a,
@@ -458,6 +494,7 @@ def aggiorna_partita(partita_id: int, partita: PartitaCreate):
                     SET data_partita = %s,
                         giocatore_a = %s,
                         giocatore_b = %s,
+                        max_set = %s,
                         set1_a = %s,
                         set1_b = %s,
                         set2_a = %s,
@@ -481,6 +518,7 @@ def aggiorna_partita(partita_id: int, partita: PartitaCreate):
                         SET data_partita = %s,
                             giocatore_a = %s,
                             giocatore_b = %s,
+                            max_set = %s,
                             set1_a = %s,
                             set1_b = %s,
                             set2_a = %s,
