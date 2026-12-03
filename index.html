@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sfide Tennis — Testa a Testa, Statistiche & Storico</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .net-alert {
+      display: none;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .net-alert.show {
+      display: block;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge-rule {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    /* SCOREBOARD TESTA A TESTA */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 1.25rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .player-card.leader {
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 75%);
+      border-color: var(--accent-border);
+      border-top-color: var(--accent);
+    }
+
+    .player-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .player-card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .pts {
+      font-size: 2.35rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1.1;
+    }
+
+    .pts span.unit {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .player-meta {
+      margin-top: 0.5rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* CARD GENERICHE */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .editing-pill {
+      display: none;
+      background: #dbeafe;
+      color: var(--blue-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .editing-pill.active {
+      display: inline-block;
+    }
+
+    /* FORM */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      min-width: 140px;
+      flex: 1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="number"] {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    .set-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      flex: 1;
+      min-width: 155px;
+    }
+
+    .set-inputs {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .set-inputs input {
+      width: 60px;
+      text-align: center;
+      font-weight: 700;
+      background: var(--surface);
+    }
+
+    .sep {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .actions-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 0.35rem;
+    }
+
+    button {
+      padding: 0.6rem 1.05rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-edit {
+      background: #eff6ff;
+      color: var(--blue-dark);
+      border: 1px solid #bfdbfe;
+      font-size: 0.78rem;
+      padding: 0.38rem 0.65rem;
+      margin-right: 0.35rem;
+    }
+
+    .btn-edit:hover {
+      background: #dbeafe;
+    }
+
+    .btn-del {
+      background: #fef2f2;
+      color: var(--danger-dark);
+      border: 1px solid #fecaca;
+      font-size: 0.78rem;
+      padding: 0.38rem 0.65rem;
+    }
+
+    .btn-del:hover {
+      background: #fee2e2;
+    }
+
+    /* TABELLE */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      padding: 0.7rem 0.75rem;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.72rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .winner-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pts-pill {
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .msg {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 1.2rem;
+    }
+
+    .err {
+      color: var(--danger);
+    }
+
+    .ok {
+      color: var(--accent-dark);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 1rem 0.75rem 2.5rem;
+      }
+      .header h1 {
+        font-size: 1.45rem;
+      }
+      .scoreboard {
+        grid-template-columns: 1fr;
+      }
+      .pts {
+        font-size: 2rem;
+      }
+      .card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="netAlert" class="net-alert"></div>
+
+    <header class="header">
+      <div>
+        <h1>Sfide Tennis — Testa a Testa</h1>
+        <p>Gestione partite, punteggi, statistiche e storico sfide</p>
+      </div>
+      <span class="badge-rule">2 set su 3 · Vittoria 3-0 / 2-1</span>
+    </header>
+
+    <!-- RIEPILOGO PUNTI -->
+    <section class="scoreboard">
+      <div class="player-card" id="cardA">
+        <div class="player-label">Giocatore A</div>
+        <h2 id="nomeCardA">Giocatore A</h2>
+        <div class="pts"><span id="totPuntiA">0</span> <span class="unit">pt</span></div>
+        <div class="player-meta" id="vittorieA">0 vittorie</div>
+      </div>
+      <div class="player-card" id="cardB">
+        <div class="player-label">Giocatore B</div>
+        <h2 id="nomeCardB">Giocatore B</h2>
+        <div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div>
+        <div class="player-meta" id="vittorieB">0 vittorie</div>
+      </div>
+    </section>
+
+    <!-- STATISTICHE DETTAGLIATE -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Statistiche giocatori</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Giocatore</th>
+              <th>Partite (V / G)</th>
+              <th>% Vittorie</th>
+              <th>Set (V - P)</th>
+              <th>Game (V - P)</th>
+              <th>Punti</th>
+            </tr>
+          </thead>
+          <tbody id="tabellaStatistiche">
+            <tr><td colspan="6">Nessun dato disponibile.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FORM NUOVA PARTITA / MODIFICA -->
+    <section class="card">
+      <div class="card-header">
+        <h3 id="titoloForm">Registra nuova partita</h3>
+        <span id="badgeModifica" class="editing-pill">Modalità modifica</span>
+      </div>
+      <form id="formPartita">
+        <div class="row">
+          <div class="field">
+            <label for="dataPartita">Data</label>
+            <input type="date" id="dataPartita" required />
+          </div>
+          <div class="field">
+            <label for="giocatoreA">Giocatore A</label>
+            <input type="text" id="giocatoreA" value="Marco" required />
+          </div>
+          <div class="field">
+            <label for="giocatoreB">Giocatore B</label>
+            <input type="text" id="giocatoreB" value="Luca" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="set-box">
+            <label>1° Set (A - B)</label>
+            <div class="set-inputs">
+              <input type="number" id="set1A" inputmode="numeric" min="0" max="7" required />
+              <span class="sep">-</span>
+              <input type="number" id="set1B" inputmode="numeric" min="0" max="7" required />
+            </div>
+          </div>
+          <div class="set-box">
+            <label>2° Set (A - B)</label>
+            <div class="set-inputs">
+              <input type="number" id="set2A" inputmode="numeric" min="0" max="7" required />
+              <span class="sep">-</span>
+              <input type="number" id="set2B" inputmode="numeric" min="0" max="7" required />
+            </div>
+          </div>
+          <div class="set-box">
+            <label>3° Set / Tie-break (se 1-1)</label>
+            <div class="set-inputs">
+              <input type="number" id="set3A" inputmode="numeric" min="0" max="15" />
+              <span class="sep">-</span>
+              <input type="number" id="set3B" inputmode="numeric" min="0" max="15" />
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-form">
+          <button type="submit" id="btnSubmit" class="btn-primary">Salva partita</button>
+          <button type="button" id="btnAnnulla" class="btn-secondary" style="display:none;" onclick="annullaModifica()">Annulla</button>
+        </div>
+        <div id="feedback" class="msg"></div>
+      </form>
+    </section>
+
+    <!-- STORICO PARTITE -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Storico partite</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Sfida</th>
+              <th>Punteggio Set</th>
+              <th>Vincitore</th>
+              <th>Punti</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="tabellaPartite"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BASE_API = "http://192.168.1.57:8000/api";
+    const API_URL = `${BASE_API}/partite`;
+    const STATS_URL = `${BASE_API}/statistiche`;
+
+    const netAlert = document.getElementById("netAlert");
+    const form = document.getElementById("formPartita");
+    const tbody = document.getElementById("tabellaPartite");
+    const statsBody = document.getElementById("tabellaStatistiche");
+    const feedback = document.getElementById("feedback");
+    const titoloForm = document.getElementById("titoloForm");
+    const badgeModifica = document.getElementById("badgeModifica");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const btnAnnulla = document.getElementById("btnAnnulla");
+
+    let partiteCache = [];
+    let editingId = null;
+
+    document.getElementById("dataPartita").valueAsDate = new Date();
+
+    function mostraAvvisoRete(messaggio) {
+      netAlert.textContent = messaggio;
+      netAlert.classList.add("show");
+    }
+
+    function nascondiAvvisoRete() {
+      netAlert.textContent = "";
+      netAlert.classList.remove("show");
+    }
+
+    function resettaForm(svuotaMessaggio = false) {
+      editingId = null;
+      titoloForm.textContent = "Registra nuova partita";
+      badgeModifica.classList.remove("active");
+      btnSubmit.textContent = "Salva partita";
+      btnAnnulla.style.display = "none";
+      ["set1A", "set1B", "set2A", "set2B", "set3A", "set3B"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      if (svuotaMessaggio) {
+        feedback.textContent = "";
+      }
+    }
+
+    function annullaModifica() {
+      resettaForm(true);
+    }
+
+    function iniziaModifica(id) {
+      const p = partiteCache.find(item => item.id === id);
+      if (!p) return;
+
+      editingId = p.id;
+      document.getElementById("dataPartita").value = p.data_partita;
+      document.getElementById("giocatoreA").value = p.giocatore_a;
+      document.getElementById("giocatoreB").value = p.giocatore_b;
+      document.getElementById("set1A").value = p.set1_a;
+      document.getElementById("set1B").value = p.set1_b;
+      document.getElementById("set2A").value = p.set2_a;
+      document.getElementById("set2B").value = p.set2_b;
+      document.getElementById("set3A").value = p.set3_a ?? "";
+      document.getElementById("set3B").value = p.set3_b ?? "";
+
+      titoloForm.textContent = `Modifica partita #${p.id}`;
+      badgeModifica.classList.add("active");
+      btnSubmit.textContent = "Aggiorna partita";
+      btnAnnulla.style.display = "inline-block";
+      feedback.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function caricaStatistiche() {
+      try {
+        const res = await fetch(STATS_URL);
+        if (!res.ok) return;
+        const statsMap = await res.json();
+        const giocatori = Object.values(statsMap);
+
+        if (giocatori.length === 0) {
+          statsBody.innerHTML = `<tr><td colspan="6">Nessun dato disponibile.</td></tr>`;
+          return;
+        }
+
+        statsBody.innerHTML = giocatori.map(s => `
+          <tr>
+            <td><strong>${s.giocatore}</strong></td>
+            <td>${s.partite_vinte} / ${s.partite_giocate}</td>
+            <td>${s.percentuale_vittorie}%</td>
+            <td>${s.set_vinti} - ${s.set_persi}</td>
+            <td>${s.game_vinti} - ${s.game_persi}</td>
+            <td><span class="pts-pill">${s.punti_totali} pt</span></td>
+          </tr>
+        `).join("");
+      } catch (_) {
+        // Avviso già gestito da caricaPartite
+      }
+    }
+
+    async function caricaPartite() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const partite = await res.json();
+        partiteCache = partite;
+        nascondiAvvisoRete();
+
+        let puntiA = 0, puntiB = 0, vinteA = 0, vinteB = 0;
+        const nomeA = document.getElementById("giocatoreA").value || "Giocatore A";
+        const nomeB = document.getElementById("giocatoreB").value || "Giocatore B";
+
+        partite.forEach(p => {
+          puntiA += p.punti_a;
+          puntiB += p.punti_b;
+          if (p.vincitore === p.giocatore_a) vinteA++;
+          else vinteB++;
+        });
+
+        document.getElementById("nomeCardA").textContent = nomeA;
+        document.getElementById("nomeCardB").textContent = nomeB;
+        document.getElementById("totPuntiA").textContent = puntiA;
+        document.getElementById("totPuntiB").textContent = puntiB;
+        document.getElementById("vittorieA").textContent = `${vinteA} ${vinteA === 1 ? "vittoria" : "vittorie"}`;
+        document.getElementById("vittorieB").textContent = `${vinteB} ${vinteB === 1 ? "vittoria" : "vittorie"}`;
+
+        document.getElementById("cardA").classList.toggle("leader", puntiA > puntiB);
+        document.getElementById("cardB").classList.toggle("leader", puntiB > puntiA);
+
+        if (partite.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6">Nessuna partita registrata.</td></tr>`;
+        } else {
+          tbody.innerHTML = partite.map(p => {
+            const set3Str = (p.set3_a !== null && p.set3_b !== null) ? `, ${p.set3_a}-${p.set3_b}` : "";
+            return `
+              <tr>
+                <td>${p.data_partita}</td>
+                <td><strong>${p.giocatore_a}</strong> vs <strong>${p.giocatore_b}</strong></td>
+                <td><strong>${p.set1_a}-${p.set1_b}, ${p.set2_a}-${p.set2_b}${set3Str}</strong></td>
+                <td><span class="winner-badge">${p.vincitore}</span></td>
+                <td><span class="pts-pill">${p.punti_a} - ${p.punti_b}</span></td>
+                <td>
+                  <button class="btn-edit" onclick="iniziaModifica(${p.id})">Modifica</button>
+                  <button class="btn-del" onclick="eliminaPartita(${p.id})">Elimina</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        await caricaStatistiche();
+      } catch (err) {
+        mostraAvvisoRete(
+          `Impossibile raggiungere il backend su ${BASE_API}. Verifica che Uvicorn sia attivo su 0.0.0.0:8000 e che il Firewall di Windows consenta Python sulla rete locale.`
+        );
+        tbody.innerHTML = `<tr><td colspan="6">In attesa della connessione al server...</td></tr>`;
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      feedback.textContent = "";
+
+      const s3a = document.getElementById("set3A").value;
+      const s3b = document.getElementById("set3B").value;
+
+      const payload = {
+        data_partita: document.getElementById("dataPartita").value,
+        giocatore_a: document.getElementById("giocatoreA").value.trim(),
+        giocatore_b: document.getElementById("giocatoreB").value.trim(),
+        set1_a: parseInt(document.getElementById("set1A").value, 10),
+        set1_b: parseInt(document.getElementById("set1B").value, 10),
+        set2_a: parseInt(document.getElementById("set2A").value, 10),
+        set2_b: parseInt(document.getElementById("set2B").value, 10),
+        set3_a: s3a !== "" ? parseInt(s3a, 10) : null,
+        set3_b: s3b !== "" ? parseInt(s3b, 10) : null
+      };
+
+      const isEdit = editingId !== null;
+      const url = isEdit ? `${API_URL}/${editingId}` : API_URL;
+      const method = isEdit ? "PUT" : "POST";
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          feedback.textContent = err.detail || "Errore nel salvataggio.";
+          feedback.className = "msg err";
+          return;
+        }
+
+        resettaForm(false);
+        feedback.textContent = isEdit ? "Partita aggiornata e statistiche ricalcolate!" : "Partita salvata e statistiche aggiornate!";
+        feedback.className = "msg ok";
+        await caricaPartite();
+      } catch (_) {
+        feedback.textContent = "Errore di rete durante il salvataggio.";
+        feedback.className = "msg err";
+      }
+    });
+
+    async function eliminaPartita(id) {
+      if (!confirm("Eliminare questa partita?")) return;
+      try {
+        await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        if (editingId === id) {
+          resettaForm(true);
+        }
+        await caricaPartite();
+      } catch (_) {
+        feedback.textContent = "Errore di rete durante l'eliminazione.";
+        feedback.className = "msg err";
+      }
+    }
+
+    caricaPartite();
+  </script>
+</body>
+</html>
