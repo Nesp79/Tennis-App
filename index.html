@@ -350,4 +350,675 @@
     }
 
     th {
-      background: var(--surface-
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      padding: 0.7rem 0.75rem;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.72rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .note-muted {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .winner-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pts-pill {
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .msg {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 1.2rem;
+    }
+
+    .err {
+      color: var(--danger);
+    }
+
+    .ok {
+      color: var(--accent-dark);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 1rem 0.75rem 2.5rem;
+      }
+      .header h1 {
+        font-size: 1.45rem;
+      }
+      .scoreboard {
+        grid-template-columns: 1fr;
+      }
+      .pts {
+        font-size: 2rem;
+      }
+      .card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="netAlert" class="net-alert"></div>
+
+    <header class="header">
+      <div>
+        <h1>Sfide Tennis — Testa a Testa</h1>
+        <p>Gestione partite, punteggi, statistiche e storico sfide</p>
+      </div>
+      <span class="badge-rule">2 set su 3 · Vittoria 3-0 / 2-1</span>
+    </header>
+
+    <!-- RIEPILOGO PUNTI -->
+    <section class="scoreboard">
+      <div class="player-card" id="cardA">
+        <div class="player-label">Giocatore A</div>
+        <h2 id="nomeCardA">Giocatore A</h2>
+        <div class="pts"><span id="totPuntiA">0</span> <span class="unit">pt</span></div>
+        <div class="player-meta" id="vittorieA">0 vittorie</div>
+      </div>
+      <div class="player-card" id="cardB">
+        <div class="player-label">Giocatore B</div>
+        <h2 id="nomeCardB">Giocatore B</h2>
+        <div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div>
+        <div class="player-meta" id="vittorieB">0 vittorie</div>
+      </div>
+    </section>
+
+    <!-- ANAGRAFICA GIOCATORI -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Anagrafica giocatori</h3>
+      </div>
+      <form id="formGiocatore">
+        <div class="row">
+          <div class="field">
+            <label for="nomeGiocatore">Nome</label>
+            <input type="text" id="nomeGiocatore" placeholder="Es. Marco" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label for="cognomeGiocatore">Cognome</label>
+            <input type="text" id="cognomeGiocatore" placeholder="Es. Rossi" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label for="noteGiocatore">Note</label>
+            <input type="text" id="noteGiocatore" placeholder="Es. Mancino, preferisce terra" maxlength="300" />
+          </div>
+        </div>
+        <div class="actions-form">
+          <button type="submit" class="btn-primary">Aggiungi giocatore</button>
+        </div>
+        <div id="feedbackGiocatore" class="msg"></div>
+      </form>
+
+      <div class="table-wrap anagrafica-list">
+        <table>
+          <thead>
+            <tr>
+              <th>Cognome</th>
+              <th>Nome</th>
+              <th>Note</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="tabellaGiocatori">
+            <tr><td colspan="4">Nessun giocatore in anagrafica.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STATISTICHE DETTAGLIATE -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Statistiche giocatori</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Giocatore</th>
+              <th>Partite (V / G)</th>
+              <th>% Vittorie</th>
+              <th>Set (V - P)</th>
+              <th>Game (V - P)</th>
+              <th>Punti</th>
+            </tr>
+          </thead>
+          <tbody id="tabellaStatistiche">
+            <tr><td colspan="6">Nessun dato disponibile.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FORM NUOVA PARTITA / MODIFICA -->
+    <section class="card">
+      <div class="card-header">
+        <h3 id="titoloForm">Registra nuova partita</h3>
+        <span id="badgeModifica" class="editing-pill">Modalità modifica</span>
+      </div>
+      <form id="formPartita">
+        <div class="row">
+          <div class="field">
+            <label for="dataPartita">Data</label>
+            <input type="date" id="dataPartita" required />
+          </div>
+          <div class="field">
+            <label for="giocatoreA">Giocatore A</label>
+            <select id="giocatoreA" required></select>
+          </div>
+          <div class="field">
+            <label for="giocatoreB">Giocatore B</label>
+            <select id="giocatoreB" required></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="set-box">
+            <label>1° Set (A - B)</label>
+            <div class="set-inputs">
+              <input type="number" id="set1A" inputmode="numeric" min="0" max="7" required />
+              <span class="sep">-</span>
+              <input type="number" id="set1B" inputmode="numeric" min="0" max="7" required />
+            </div>
+          </div>
+          <div class="set-box">
+            <label>2° Set (A - B)</label>
+            <div class="set-inputs">
+              <input type="number" id="set2A" inputmode="numeric" min="0" max="7" required />
+              <span class="sep">-</span>
+              <input type="number" id="set2B" inputmode="numeric" min="0" max="7" required />
+            </div>
+          </div>
+          <div class="set-box">
+            <label>3° Set / Tie-break (se 1-1)</label>
+            <div class="set-inputs">
+              <input type="number" id="set3A" inputmode="numeric" min="0" max="15" />
+              <span class="sep">-</span>
+              <input type="number" id="set3B" inputmode="numeric" min="0" max="15" />
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-form">
+          <button type="submit" id="btnSubmit" class="btn-primary">Salva partita</button>
+          <button type="button" id="btnAnnulla" class="btn-secondary" style="display:none;" onclick="annullaModifica()">Annulla</button>
+        </div>
+        <div id="feedback" class="msg"></div>
+      </form>
+    </section>
+
+    <!-- STORICO PARTITE -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Storico partite</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Sfida</th>
+              <th>Punteggio Set</th>
+              <th>Vincitore</th>
+              <th>Punti</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="tabellaPartite"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BASE_API = "https://tennis-app-3fdk.onrender.com/api";
+    const API_URL = `${BASE_API}/partite`;
+    const STATS_URL = `${BASE_API}/statistiche`;
+    const PLAYERS_URL = `${BASE_API}/giocatori`;
+
+    const netAlert = document.getElementById("netAlert");
+    const formGiocatore = document.getElementById("formGiocatore");
+    const feedbackGiocatore = document.getElementById("feedbackGiocatore");
+    const tabellaGiocatori = document.getElementById("tabellaGiocatori");
+    const selectA = document.getElementById("giocatoreA");
+    const selectB = document.getElementById("giocatoreB");
+
+    const form = document.getElementById("formPartita");
+    const tbody = document.getElementById("tabellaPartite");
+    const statsBody = document.getElementById("tabellaStatistiche");
+    const feedback = document.getElementById("feedback");
+    const titoloForm = document.getElementById("titoloForm");
+    const badgeModifica = document.getElementById("badgeModifica");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const btnAnnulla = document.getElementById("btnAnnulla");
+
+    let giocatoriCache = [];
+    let partiteCache = [];
+    let editingId = null;
+
+    document.getElementById("dataPartita").valueAsDate = new Date();
+
+    function mostraAvvisoRete(messaggio) {
+      netAlert.textContent = messaggio;
+      netAlert.classList.add("show");
+    }
+
+    function nascondiAvvisoRete() {
+      netAlert.textContent = "";
+      netAlert.classList.remove("show");
+    }
+
+    function escapaHtml(testo) {
+      const div = document.createElement("div");
+      div.textContent = testo ?? "";
+      return div.innerHTML;
+    }
+
+    function aggiornaSelectGiocatori(valoreA = null, valoreB = null) {
+      const precA = valoreA ?? selectA.value;
+      const precB = valoreB ?? selectB.value;
+
+      if (giocatoriCache.length === 0) {
+        selectA.innerHTML = `<option value="">— Aggiungi prima un giocatore —</option>`;
+        selectB.innerHTML = `<option value="">— Aggiungi prima un giocatore —</option>`;
+        aggiornaIntestazioniScoreboard();
+        return;
+      }
+
+      const nomi = giocatoriCache.map(g => g.nome_completo);
+      const opzioniA = [...nomi];
+      const opzioniB = [...nomi];
+
+      if (precA && !opzioniA.includes(precA)) opzioniA.unshift(precA);
+      if (precB && !opzioniB.includes(precB)) opzioniB.unshift(precB);
+
+      selectA.innerHTML = opzioniA
+        .map(nome => `<option value="${escapaHtml(nome)}">${escapaHtml(nome)}</option>`)
+        .join("");
+
+      selectB.innerHTML = opzioniB
+        .map(nome => `<option value="${escapaHtml(nome)}">${escapaHtml(nome)}</option>`)
+        .join("");
+
+      if (precA && opzioniA.includes(precA)) {
+        selectA.value = precA;
+      } else {
+        selectA.value = opzioniA[0];
+      }
+
+      if (precB && opzioniB.includes(precB)) {
+        selectB.value = precB;
+      } else if (opzioniB.length > 1) {
+        selectB.value = opzioniB.find(n => n !== selectA.value) || opzioniB[1];
+      } else {
+        selectB.value = opzioniB[0];
+      }
+
+      aggiornaIntestazioniScoreboard();
+    }
+
+    function aggiornaIntestazioniScoreboard() {
+      const nomeA = selectA.value || "Giocatore A";
+      const nomeB = selectB.value || "Giocatore B";
+      document.getElementById("nomeCardA").textContent = nomeA;
+      document.getElementById("nomeCardB").textContent = nomeB;
+    }
+
+    selectA.addEventListener("change", aggiornaIntestazioniScoreboard);
+    selectB.addEventListener("change", aggiornaIntestazioniScoreboard);
+
+    async function caricaGiocatori() {
+      try {
+        const res = await fetch(PLAYERS_URL);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        giocatoriCache = await res.json();
+
+        if (giocatoriCache.length === 0) {
+          tabellaGiocatori.innerHTML = `<tr><td colspan="4">Nessun giocatore in anagrafica. Aggiungine uno qui sopra.</td></tr>`;
+        } else {
+          tabellaGiocatori.innerHTML = giocatoriCache.map(g => `
+            <tr>
+              <td><strong>${escapaHtml(g.cognome)}</strong></td>
+              <td>${escapaHtml(g.nome)}</td>
+              <td>${g.note ? escapaHtml(g.note) : `<span class="note-muted">—</span>`}</td>
+              <td>
+                <button type="button" class="btn-del" onclick="eliminaGiocatore(${g.id})">Elimina</button>
+              </td>
+            </tr>
+          `).join("");
+        }
+
+        aggiornaSelectGiocatori();
+      } catch (_) {
+        tabellaGiocatori.innerHTML = `<tr><td colspan="4">Impossibile caricare l'anagrafica.</td></tr>`;
+      }
+    }
+
+    formGiocatore.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      feedbackGiocatore.textContent = "";
+
+      const payload = {
+        nome: document.getElementById("nomeGiocatore").value.trim(),
+        cognome: document.getElementById("cognomeGiocatore").value.trim(),
+        note: document.getElementById("noteGiocatore").value.trim() || null
+      };
+
+      if (!payload.nome || !payload.cognome) {
+        feedbackGiocatore.textContent = "Inserisci sia nome che cognome.";
+        feedbackGiocatore.className = "msg err";
+        return;
+      }
+
+      try {
+        const res = await fetch(PLAYERS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          feedbackGiocatore.textContent = err.detail || "Errore durante il salvataggio del giocatore.";
+          feedbackGiocatore.className = "msg err";
+          return;
+        }
+
+        const creato = await res.json();
+        document.getElementById("nomeGiocatore").value = "";
+        document.getElementById("cognomeGiocatore").value = "";
+        document.getElementById("noteGiocatore").value = "";
+        feedbackGiocatore.textContent = `Giocatore "${creato.nome_completo}" aggiunto all'anagrafica.`;
+        feedbackGiocatore.className = "msg ok";
+
+        await caricaGiocatori();
+        if (giocatoriCache.length === 1) {
+          selectA.value = creato.nome_completo;
+        } else if (giocatoriCache.length === 2 && selectA.value !== creato.nome_completo) {
+          selectB.value = creato.nome_completo;
+        }
+        aggiornaIntestazioniScoreboard();
+      } catch (_) {
+        feedbackGiocatore.textContent = "Errore di rete durante il salvataggio del giocatore.";
+        feedbackGiocatore.className = "msg err";
+      }
+    });
+
+    async function eliminaGiocatore(id) {
+      if (!confirm("Eliminare questo giocatore dall'anagrafica?")) return;
+      try {
+        const res = await fetch(`${PLAYERS_URL}/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+          feedbackGiocatore.textContent = "Errore durante l'eliminazione del giocatore.";
+          feedbackGiocatore.className = "msg err";
+          return;
+        }
+        feedbackGiocatore.textContent = "Giocatore eliminato dall'anagrafica.";
+        feedbackGiocatore.className = "msg ok";
+        await caricaGiocatori();
+      } catch (_) {
+        feedbackGiocatore.textContent = "Errore di rete durante l'eliminazione.";
+        feedbackGiocatore.className = "msg err";
+      }
+    }
+
+    function resettaForm(svuotaMessaggio = false) {
+      editingId = null;
+      titoloForm.textContent = "Registra nuova partita";
+      badgeModifica.classList.remove("active");
+      btnSubmit.textContent = "Salva partita";
+      btnAnnulla.style.display = "none";
+      ["set1A", "set1B", "set2A", "set2B", "set3A", "set3B"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      aggiornaSelectGiocatori();
+      if (svuotaMessaggio) {
+        feedback.textContent = "";
+      }
+    }
+
+    function annullaModifica() {
+      resettaForm(true);
+    }
+
+    function iniziaModifica(id) {
+      const p = partiteCache.find(item => item.id === id);
+      if (!p) return;
+
+      editingId = p.id;
+      document.getElementById("dataPartita").value = p.data_partita;
+      aggiornaSelectGiocatori(p.giocatore_a, p.giocatore_b);
+      selectA.value = p.giocatore_a;
+      selectB.value = p.giocatore_b;
+      document.getElementById("set1A").value = p.set1_a;
+      document.getElementById("set1B").value = p.set1_b;
+      document.getElementById("set2A").value = p.set2_a;
+      document.getElementById("set2B").value = p.set2_b;
+      document.getElementById("set3A").value = p.set3_a ?? "";
+      document.getElementById("set3B").value = p.set3_b ?? "";
+
+      aggiornaIntestazioniScoreboard();
+      titoloForm.textContent = `Modifica partita #${p.id}`;
+      badgeModifica.classList.add("active");
+      btnSubmit.textContent = "Aggiorna partita";
+      btnAnnulla.style.display = "inline-block";
+      feedback.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function caricaStatistiche() {
+      try {
+        const res = await fetch(STATS_URL);
+        if (!res.ok) return;
+        const statsMap = await res.json();
+        const giocatori = Object.values(statsMap);
+
+        if (giocatori.length === 0) {
+          statsBody.innerHTML = `<tr><td colspan="6">Nessun dato disponibile.</td></tr>`;
+          return;
+        }
+
+        statsBody.innerHTML = giocatori.map(s => `
+          <tr>
+            <td><strong>${escapaHtml(s.giocatore)}</strong></td>
+            <td>${s.partite_vinte} / ${s.partite_giocate}</td>
+            <td>${s.percentuale_vittorie}%</td>
+            <td>${s.set_vinti} - ${s.set_persi}</td>
+            <td>${s.game_vinti} - ${s.game_persi}</td>
+            <td><span class="pts-pill">${s.punti_totali} pt</span></td>
+          </tr>
+        `).join("");
+      } catch (_) {
+        // Avviso già gestito da caricaPartite
+      }
+    }
+
+    async function caricaPartite() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const partite = await res.json();
+        partiteCache = partite;
+        nascondiAvvisoRete();
+
+        let puntiA = 0, puntiB = 0, vinteA = 0, vinteB = 0;
+        const nomeA = selectA.value || "Giocatore A";
+        const nomeB = selectB.value || "Giocatore B";
+
+        partite.forEach(p => {
+          puntiA += p.punti_a;
+          puntiB += p.punti_b;
+          if (p.vincitore === p.giocatore_a) vinteA++;
+          else vinteB++;
+        });
+
+        document.getElementById("nomeCardA").textContent = nomeA;
+        document.getElementById("nomeCardB").textContent = nomeB;
+        document.getElementById("totPuntiA").textContent = puntiA;
+        document.getElementById("totPuntiB").textContent = puntiB;
+        document.getElementById("vittorieA").textContent = `${vinteA} ${vinteA === 1 ? "vittoria" : "vittorie"}`;
+        document.getElementById("vittorieB").textContent = `${vinteB} ${vinteB === 1 ? "vittoria" : "vittorie"}`;
+
+        document.getElementById("cardA").classList.toggle("leader", puntiA > puntiB);
+        document.getElementById("cardB").classList.toggle("leader", puntiB > puntiA);
+
+        if (partite.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6">Nessuna partita registrata.</td></tr>`;
+        } else {
+          tbody.innerHTML = partite.map(p => {
+            const set3Str = (p.set3_a !== null && p.set3_b !== null) ? `, ${p.set3_a}-${p.set3_b}` : "";
+            return `
+              <tr>
+                <td>${escapaHtml(p.data_partita)}</td>
+                <td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
+                <td><strong>${p.set1_a}-${p.set1_b}, ${p.set2_a}-${p.set2_b}${set3Str}</strong></td>
+                <td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td>
+                <td><span class="pts-pill">${p.punti_a} - ${p.punti_b}</span></td>
+                <td>
+                  <button class="btn-edit" onclick="iniziaModifica(${p.id})">Modifica</button>
+                  <button class="btn-del" onclick="eliminaPartita(${p.id})">Elimina</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        await caricaStatistiche();
+      } catch (_) {
+        mostraAvvisoRete(
+          `Impossibile raggiungere il backend su ${BASE_API}. Verifica che il servizio online sia attivo e che DATABASE_URL sia configurato correttamente.`
+        );
+        tbody.innerHTML = `<tr><td colspan="6">In attesa della connessione al server...</td></tr>`;
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      feedback.textContent = "";
+
+      const valA = selectA.value.trim();
+      const valB = selectB.value.trim();
+
+      if (!valA || !valB) {
+        feedback.textContent = "Seleziona entrambi i giocatori (aggiungili prima in anagrafica se manca qualcuno).";
+        feedback.className = "msg err";
+        return;
+      }
+
+      if (valA.toLowerCase() === valB.toLowerCase()) {
+        feedback.textContent = "Giocatore A e Giocatore B devono essere diversi.";
+        feedback.className = "msg err";
+        return;
+      }
+
+      const s3a = document.getElementById("set3A").value;
+      const s3b = document.getElementById("set3B").value;
+
+      const payload = {
+        data_partita: document.getElementById("dataPartita").value,
+        giocatore_a: valA,
+        giocatore_b: valB,
+        set1_a: parseInt(document.getElementById("set1A").value, 10),
+        set1_b: parseInt(document.getElementById("set1B").value, 10),
+        set2_a: parseInt(document.getElementById("set2A").value, 10),
+        set2_b: parseInt(document.getElementById("set2B").value, 10),
+        set3_a: s3a !== "" ? parseInt(s3a, 10) : null,
+        set3_b: s3b !== "" ? parseInt(s3b, 10) : null
+      };
+
+      const isEdit = editingId !== null;
+      const url = isEdit ? `${API_URL}/${editingId}` : API_URL;
+      const method = isEdit ? "PUT" : "POST";
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          feedback.textContent = err.detail || "Errore nel salvataggio.";
+          feedback.className = "msg err";
+          return;
+        }
+
+        resettaForm(false);
+        feedback.textContent = isEdit ? "Partita aggiornata e statistiche ricalcolate!" : "Partita salvata e statistiche aggiornate!";
+        feedback.className = "msg ok";
+        await caricaPartite();
+      } catch (_) {
+        feedback.textContent = "Errore di rete durante il salvataggio.";
+        feedback.className = "msg err";
+      }
+    });
+
+    async function eliminaPartita(id) {
+      if (!confirm("Eliminare questa partita?")) return;
+      try {
+        await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        if (editingId === id) {
+          resettaForm(true);
+        }
+        await caricaPartite();
+      } catch (_) {
+        feedback.textContent = "Errore di rete durante l'eliminazione.";
+        feedback.className = "msg err";
+      }
+    }
+
+    async function inizializzaApp() {
+      await caricaGiocatori();
+      await caricaPartite();
+    }
+
+    inizializzaApp();
+  </script>
+</body>
+</html>
