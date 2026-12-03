@@ -205,6 +205,119 @@
       display: inline-block;
     }
 
+    /* SEGNAPUNTI LIVE 15 - 30 - 40 -> GAME -> SET */
+    .live-sets-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .set-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.28rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .set-chip.active-set {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--blue-dark);
+    }
+
+    .set-chip.done-set {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-dark);
+    }
+
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .live-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .live-player-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .live-games-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .live-score {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+
+    .live-score.adv {
+      color: var(--accent-dark);
+    }
+
+    .btn-point {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.92rem;
+    }
+
+    .btn-point:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .btn-point:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .live-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .live-status-badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
     /* FORM */
     .row {
       display: flex;
@@ -297,7 +410,7 @@
       transition: background 0.15s ease, transform 0.08s ease;
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.99);
     }
 
@@ -507,10 +620,12 @@
       .header h1 {
         font-size: 1.45rem;
       }
-      .scoreboard {
+      .scoreboard,
+      .live-grid {
         grid-template-columns: 1fr;
       }
-      .pts {
+      .pts,
+      .live-score {
         font-size: 2rem;
       }
       .card {
@@ -526,9 +641,9 @@
     <header class="header">
       <div>
         <h1>Sfide Tennis — Testa a Testa</h1>
-        <p>Gestione partite, classifica ATP, statistiche e storico sfide</p>
+        <p>Segnapunti live 15-30-40 → game → set, classifica ATP e storico sfide</p>
       </div>
-      <span class="badge-rule">ATP 250 / 500 / 1000 · Cemento, Erba, Terra rossa</span>
+      <span class="badge-rule">15-30-40 · Game & Set Live · ATP</span>
     </header>
 
     <!-- RIEPILOGO PUNTI -->
@@ -544,6 +659,41 @@
         <h2 id="nomeCardB">Giocatore B</h2>
         <div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div>
         <div class="player-meta" id="vittorieB">0 vittorie</div>
+      </div>
+    </section>
+
+    <!-- SEGNAPUNTI LIVE 15 - 30 - 40 -> GAME -> SET -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Segnapunti live (15 - 30 - 40 → Game → Set)</h3>
+        <span id="statoGameBadge" class="live-status-badge">1° Set · Inizio game</span>
+      </div>
+
+      <div id="liveSetsStrip" class="live-sets-strip"></div>
+
+      <div class="live-status-bar">
+        <div id="riepilogoSetVinti">Set vinti: 0 - 0</div>
+        <div id="ultimoEventoLive" class="card-sub">Pronto a segnare</div>
+      </div>
+
+      <div class="live-grid">
+        <div class="live-box">
+          <div class="live-player-name" id="nomeLiveA">Giocatore A</div>
+          <div class="live-games-sub" id="gameLiveA">Game nel set: 0</div>
+          <div class="live-score" id="puntiLiveA">0</div>
+          <button type="button" id="btnPuntoA" class="btn-point" onclick="segnaPunto('A')">+ Punto Giocatore A</button>
+        </div>
+        <div class="live-box">
+          <div class="live-player-name" id="nomeLiveB">Giocatore B</div>
+          <div class="live-games-sub" id="gameLiveB">Game nel set: 0</div>
+          <div class="live-score" id="puntiLiveB">0</div>
+          <button type="button" id="btnPuntoB" class="btn-point" onclick="segnaPunto('B')">+ Punto Giocatore B</button>
+        </div>
+      </div>
+
+      <div class="actions-form">
+        <button type="button" class="btn-secondary" onclick="annullaUltimoPunto()">Annulla ultimo punto</button>
+        <button type="button" class="btn-secondary" onclick="azzeraMatchLive()">Nuovo match live / Azzera</button>
       </div>
     </section>
 
@@ -764,6 +914,17 @@
     const selectA = document.getElementById("giocatoreA");
     const selectB = document.getElementById("giocatoreB");
 
+    const liveSetsStrip = document.getElementById("liveSetsStrip");
+    const riepilogoSetVinti = document.getElementById("riepilogoSetVinti");
+    const ultimoEventoLive = document.getElementById("ultimoEventoLive");
+    const gameLiveAEl = document.getElementById("gameLiveA");
+    const gameLiveBEl = document.getElementById("gameLiveB");
+    const puntiLiveAEl = document.getElementById("puntiLiveA");
+    const puntiLiveBEl = document.getElementById("puntiLiveB");
+    const statoGameBadge = document.getElementById("statoGameBadge");
+    const btnPuntoA = document.getElementById("btnPuntoA");
+    const btnPuntoB = document.getElementById("btnPuntoB");
+
     const boxSet2 = document.getElementById("boxSet2");
     const boxSet3 = document.getElementById("boxSet3");
     const set2A = document.getElementById("set2A");
@@ -784,7 +945,295 @@
     let partiteCache = [];
     let editingId = null;
 
+    const SCALA_PUNTI = ["0", "15", "30", "40"];
+
+    function creaStatoMatchLive() {
+      return {
+        setCorrente: 1,
+        gameA: [0, 0, 0],
+        gameB: [0, 0, 0],
+        setVintiA: 0,
+        setVintiB: 0,
+        setCompletati: [false, false, false],
+        matchFinito: false,
+        vincitoreMatch: null,
+        stepA: 0,
+        stepB: 0,
+        vantaggio: null,
+        cronologia: []
+      };
+    }
+
+    let liveState = creaStatoMatchLive();
+
     document.getElementById("dataPartita").valueAsDate = new Date();
+
+    function sincronizzaFormConStatoLive() {
+      const maxSet = parseInt(selectMaxSet.value, 10);
+      const totalSets = maxSet === 1 ? 1 : 3;
+
+      for (let i = 1; i <= totalSets; i++) {
+        const idx = i - 1;
+        const inpA = document.getElementById(`set${i}A`);
+        const inpB = document.getElementById(`set${i}B`);
+        if (!inpA || !inpB) continue;
+
+        const haAvviatoSet = i < liveState.setCorrente || liveState.gameA[idx] > 0 || liveState.gameB[idx] > 0 || liveState.setCompletati[idx];
+        if (haAvviatoSet) {
+          inpA.value = liveState.gameA[idx];
+          inpB.value = liveState.gameB[idx];
+        } else if (i > liveState.setCorrente) {
+          inpA.value = "";
+          inpB.value = "";
+        }
+      }
+    }
+
+    function renderSegnapuntiLive() {
+      const maxSet = parseInt(selectMaxSet.value, 10);
+      const totalSets = maxSet === 1 ? 1 : 3;
+      const idxCorrente = liveState.setCorrente - 1;
+
+      const nomeA = selectA.value || "Giocatore A";
+      const nomeB = selectB.value || "Giocatore B";
+
+      let labelA = SCALA_PUNTI[liveState.stepA];
+      let labelB = SCALA_PUNTI[liveState.stepB];
+      let statoPunto = "In gioco";
+
+      puntiLiveAEl.classList.remove("adv");
+      puntiLiveBEl.classList.remove("adv");
+
+      if (liveState.matchFinito) {
+        statoPunto = `Partita chiusa · Vince ${liveState.vincitoreMatch}`;
+      } else if (liveState.vantaggio === "A") {
+        labelA = "AD";
+        labelB = "40";
+        statoPunto = `Vantaggio ${nomeA}`;
+        puntiLiveAEl.classList.add("adv");
+      } else if (liveState.vantaggio === "B") {
+        labelA = "40";
+        labelB = "AD";
+        statoPunto = `Vantaggio ${nomeB}`;
+        puntiLiveBEl.classList.add("adv");
+      } else if (liveState.stepA === 3 && liveState.stepB === 3) {
+        statoPunto = "Parità (40 - 40)";
+      } else if (liveState.stepA === 0 && liveState.stepB === 0) {
+        statoPunto = "Inizio game";
+      }
+
+      puntiLiveAEl.textContent = labelA;
+      puntiLiveBEl.textContent = labelB;
+
+      const gA = liveState.setCompletati[idxCorrente] && liveState.matchFinito ? liveState.gameA[idxCorrente] : (liveState.gameA[idxCorrente] ?? 0);
+      const gB = liveState.setCompletati[idxCorrente] && liveState.matchFinito ? liveState.gameB[idxCorrente] : (liveState.gameB[idxCorrente] ?? 0);
+
+      gameLiveAEl.textContent = `Game nel ${liveState.setCorrente}° set: ${gA}`;
+      gameLiveBEl.textContent = `Game nel ${liveState.setCorrente}° set: ${gB}`;
+
+      statoGameBadge.textContent = liveState.matchFinito
+        ? `Finita · ${liveState.vincitoreMatch}`
+        : `${liveState.setCorrente}° Set · ${statoPunto}`;
+
+      riepilogoSetVinti.textContent = `Set vinti: ${nomeA} ${liveState.setVintiA} - ${liveState.setVintiB} ${nomeB}`;
+
+      const chips = [];
+      for (let i = 1; i <= totalSets; i++) {
+        const idx = i - 1;
+        const valA = liveState.gameA[idx];
+        const valB = liveState.gameB[idx];
+        const isDone = liveState.setCompletati[idx];
+        const isCurrent = !liveState.matchFinito && liveState.setCorrente === i;
+        let cls = "set-chip";
+        if (isDone) cls += " done-set";
+        else if (isCurrent) cls += " active-set";
+
+        const punteggioChip = (isDone || isCurrent || valA > 0 || valB > 0) ? `${valA}-${valB}` : "—";
+        chips.push(`<span class="${cls}">${i}° Set: ${punteggioChip}</span>`);
+      }
+      liveSetsStrip.innerHTML = chips.join("");
+
+      btnPuntoA.disabled = liveState.matchFinito;
+      btnPuntoB.disabled = liveState.matchFinito;
+    }
+
+    function verificaSetEChiusuraMatch() {
+      const maxSet = parseInt(selectMaxSet.value, 10);
+      const idx = liveState.setCorrente - 1;
+      const gA = liveState.gameA[idx];
+      const gB = liveState.gameB[idx];
+      const nomeA = selectA.value || "Giocatore A";
+      const nomeB = selectB.value || "Giocatore B";
+
+      const setVintoDaA = gA >= 6 && (gA - gB) >= 2;
+      const setVintoDaB = gB >= 6 && (gB - gA) >= 2;
+
+      if (!setVintoDaA && !setVintoDaB) {
+        return;
+      }
+
+      liveState.setCompletati[idx] = true;
+      if (setVintoDaA) {
+        liveState.setVintiA += 1;
+      } else {
+        liveState.setVintiB += 1;
+      }
+
+      const vincitoreSet = setVintoDaA ? nomeA : nomeB;
+      const setDaVincerePerMatch = maxSet === 1 ? 1 : 2;
+
+      if (liveState.setVintiA >= setDaVincerePerMatch) {
+        liveState.matchFinito = true;
+        liveState.vincitoreMatch = nomeA;
+        ultimoEventoLive.textContent = `${liveState.setCorrente}° set a ${vincitoreSet} (${gA}-${gB}) · Match vinto da ${nomeA}`;
+        return;
+      }
+
+      if (liveState.setVintiB >= setDaVincerePerMatch) {
+        liveState.matchFinito = true;
+        liveState.vincitoreMatch = nomeB;
+        ultimoEventoLive.textContent = `${liveState.setCorrente}° set a ${vincitoreSet} (${gA}-${gB}) · Match vinto da ${nomeB}`;
+        return;
+      }
+
+      if (liveState.setCorrente < (maxSet === 1 ? 1 : 3)) {
+        liveState.setCorrente += 1;
+        ultimoEventoLive.textContent = `${liveState.setCorrente - 1}° set a ${vincitoreSet} (${gA}-${gB}) · Si passa al ${liveState.setCorrente}° set`;
+      } else {
+        liveState.matchFinito = true;
+        liveState.vincitoreMatch = liveState.setVintiA > liveState.setVintiB ? nomeA : nomeB;
+        ultimoEventoLive.textContent = `Ultimo set a ${vincitoreSet} (${gA}-${gB}) · Match chiuso`;
+      }
+    }
+
+    function assegnaGameLive(giocatore) {
+      const idx = liveState.setCorrente - 1;
+      if (giocatore === "A") {
+        liveState.gameA[idx] += 1;
+      } else {
+        liveState.gameB[idx] += 1;
+      }
+
+      const nomeVincitore = giocatore === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
+      ultimoEventoLive.textContent = `Game a ${nomeVincitore} (${liveState.setCorrente}° set: ${liveState.gameA[idx]}-${liveState.gameB[idx]})`;
+
+      verificaSetEChiusuraMatch();
+      sincronizzaFormConStatoLive();
+    }
+
+    function segnaPunto(giocatore) {
+      if (liveState.matchFinito) return;
+
+      const maxSet = parseInt(selectMaxSet.value, 10);
+      const totalSets = maxSet === 1 ? 1 : 3;
+      const valoriSetAttuali = [];
+      for (let i = 1; i <= totalSets; i++) {
+        valoriSetAttuali.push({
+          a: document.getElementById(`set${i}A`)?.value ?? "",
+          b: document.getElementById(`set${i}B`)?.value ?? ""
+        });
+      }
+
+      liveState.cronologia.push({
+        setCorrente: liveState.setCorrente,
+        gameA: [...liveState.gameA],
+        gameB: [...liveState.gameB],
+        setVintiA: liveState.setVintiA,
+        setVintiB: liveState.setVintiB,
+        setCompletati: [...liveState.setCompletati],
+        matchFinito: liveState.matchFinito,
+        vincitoreMatch: liveState.vincitoreMatch,
+        stepA: liveState.stepA,
+        stepB: liveState.stepB,
+        vantaggio: liveState.vantaggio,
+        ultimoEvento: ultimoEventoLive.textContent,
+        valoriSetAttuali
+      });
+
+      const avversario = giocatore === "A" ? "B" : "A";
+      const stepGiocatore = giocatore === "A" ? liveState.stepA : liveState.stepB;
+      const stepAvversario = giocatore === "A" ? liveState.stepB : liveState.stepA;
+
+      if (liveState.vantaggio === giocatore) {
+        liveState.stepA = 0;
+        liveState.stepB = 0;
+        liveState.vantaggio = null;
+        assegnaGameLive(giocatore);
+        renderSegnapuntiLive();
+        return;
+      }
+
+      if (liveState.vantaggio === avversario) {
+        liveState.vantaggio = null;
+        renderSegnapuntiLive();
+        return;
+      }
+
+      if (stepGiocatore === 3 && stepAvversario === 3) {
+        liveState.vantaggio = giocatore;
+        renderSegnapuntiLive();
+        return;
+      }
+
+      if (stepGiocatore === 3) {
+        liveState.stepA = 0;
+        liveState.stepB = 0;
+        liveState.vantaggio = null;
+        assegnaGameLive(giocatore);
+        renderSegnapuntiLive();
+        return;
+      }
+
+      if (giocatore === "A") {
+        liveState.stepA += 1;
+      } else {
+        liveState.stepB += 1;
+      }
+
+      renderSegnapuntiLive();
+    }
+
+    function annullaUltimoPunto() {
+      const prec = liveState.cronologia.pop();
+      if (!prec) return;
+
+      liveState.setCorrente = prec.setCorrente;
+      liveState.gameA = [...prec.gameA];
+      liveState.gameB = [...prec.gameB];
+      liveState.setVintiA = prec.setVintiA;
+      liveState.setVintiB = prec.setVintiB;
+      liveState.setCompletati = [...prec.setCompletati];
+      liveState.matchFinito = prec.matchFinito;
+      liveState.vincitoreMatch = prec.vincitoreMatch;
+      liveState.stepA = prec.stepA;
+      liveState.stepB = prec.stepB;
+      liveState.vantaggio = prec.vantaggio;
+      ultimoEventoLive.textContent = prec.ultimoEvento;
+
+      if (prec.valoriSetAttuali) {
+        prec.valoriSetAttuali.forEach((pair, idx) => {
+          const i = idx + 1;
+          const inpA = document.getElementById(`set${i}A`);
+          const inpB = document.getElementById(`set${i}B`);
+          if (inpA && inpB) {
+            inpA.value = pair.a;
+            inpB.value = pair.b;
+          }
+        });
+      }
+
+      renderSegnapuntiLive();
+    }
+
+    function azzeraMatchLive() {
+      liveState = creaStatoMatchLive();
+      ultimoEventoLive.textContent = "Pronto a segnare";
+      ["set1A", "set1B", "set2A", "set2B", "set3A", "set3B"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.disabled) el.value = "";
+      });
+      renderSegnapuntiLive();
+    }
 
     function aggiornaCampiSetPerModalita() {
       const isUnoSet = parseInt(selectMaxSet.value, 10) === 1;
@@ -804,7 +1253,12 @@
         set2B.value = "";
         set3A.value = "";
         set3B.value = "";
+        if (liveState.setCorrente > 1) {
+          liveState.setCorrente = 1;
+        }
       }
+
+      renderSegnapuntiLive();
     }
 
     selectMaxSet.addEventListener("change", aggiornaCampiSetPerModalita);
@@ -882,6 +1336,9 @@
       const nomeB = selectB.value || "Giocatore B";
       document.getElementById("nomeCardA").textContent = nomeA;
       document.getElementById("nomeCardB").textContent = nomeB;
+      document.getElementById("nomeLiveA").textContent = nomeA;
+      document.getElementById("nomeLiveB").textContent = nomeB;
+      renderSegnapuntiLive();
     }
 
     selectA.addEventListener("change", aggiornaIntestazioniScoreboard);
@@ -1000,6 +1457,7 @@
         document.getElementById(id).value = "";
       });
       aggiornaSelectGiocatori();
+      azzeraMatchLive();
       if (svuotaMessaggio) {
         feedback.textContent = "";
       }
@@ -1269,6 +1727,7 @@
     }
 
     async function inizializzaApp() {
+      renderSegnapuntiLive();
       await caricaGiocatori();
       await caricaPartite();
     }
