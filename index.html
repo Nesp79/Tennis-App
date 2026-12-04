@@ -47,7 +47,6 @@
       -webkit-text-size-adjust: 100%;
     }
 
-    /* LAYOUT CON MENÙ LATERALE */
     .app-shell {
       display: flex;
       min-height: 100vh;
@@ -242,7 +241,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* SCOREBOARD TESTA A TESTA */
     .scoreboard {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -301,7 +299,6 @@
       font-weight: 600;
     }
 
-    /* CARD GENERICHE */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -346,7 +343,6 @@
       display: inline-block;
     }
 
-    /* QUICK ACTIONS HOME */
     .quick-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -381,7 +377,6 @@
       font-weight: 500;
     }
 
-    /* SEGNAPUNTI LIVE 15 - 30 - 40 -> GAME -> SET */
     .live-sets-strip {
       display: flex;
       flex-wrap: wrap;
@@ -494,7 +489,6 @@
       font-weight: 700;
     }
 
-    /* FORM */
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -506,7 +500,7 @@
     .field {
       display: flex;
       flex-direction: column;
-      min-width: 140px;
+      min-width: 160px;
       flex: 1;
     }
 
@@ -633,7 +627,6 @@
       background: #fee2e2;
     }
 
-    /* TABELLE */
     .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -715,9 +708,21 @@
       border: 1px solid #bfdbfe;
       font-weight: 700;
       font-size: 0.76rem;
-      padding: 0.18rem 0.5rem;
+      padding: 0.18rem 0.55rem;
       border-radius: 999px;
       white-space: nowrap;
+    }
+
+    .cat-slam {
+      background: #faf5ff;
+      color: #6b21a8;
+      border-color: #d8b4fe;
+    }
+
+    .cat-masters {
+      background: #ecfeff;
+      color: #0e7490;
+      border-color: #a5f3fc;
     }
 
     .surf-pill {
@@ -833,10 +838,8 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- SFONDO MOBILE PER CHIUSURA MENÙ -->
     <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="chiudiMenuLaterale()"></div>
 
-    <!-- MENÙ LATERALE -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
         <div>
@@ -868,14 +871,12 @@
       </nav>
 
       <div class="sidebar-footer">
-        ATP 250 / 500 / 1000 · Segnapunti 15-30-40
+        250 · 500 · Masters 1000 · Slam
       </div>
     </aside>
 
-    <!-- CONTENUTO PRINCIPALE -->
     <main class="main-area">
       <div class="container">
-        <!-- BARRA SUPERIORE MOBILE -->
         <div class="topbar-mobile">
           <button type="button" class="btn-menu-toggle" onclick="apriMenuLaterale()">☰ Menù</button>
           <strong id="mobileCurrentTitle" style="font-size: 0.95rem;">Panoramica</strong>
@@ -883,14 +884,14 @@
 
         <div id="netAlert" class="net-alert"></div>
 
-        <!-- SEZIONE 1: HOME / PANORAMICA PULITA -->
+        <!-- SEZIONE 1: HOME / PANORAMICA -->
         <section id="view-home" class="view-section active">
           <header class="header">
             <div>
               <h1>Sfide Tennis — Testa a Testa</h1>
               <p>Riepilogo sfide e accesso rapido dal menù laterale</p>
             </div>
-            <span class="badge-rule">ATP 250 / 500 / 1000</span>
+            <span class="badge-rule">250 · 500 · Masters 1000 · Slam</span>
           </header>
 
           <div class="scoreboard">
@@ -916,7 +917,7 @@
             <div class="quick-grid">
               <button type="button" class="quick-btn" onclick="apriSezione('nuova-partita')">
                 <strong>🎾 Nuova partita & Segnapunti Live</strong>
-                <span>Segna 15-30-40, game e set o registra il risultato</span>
+                <span>Tornei ATP, Masters 1000 e Slam, live 15-30-40</span>
               </button>
               <button type="button" class="quick-btn" onclick="apriSezione('classifica')">
                 <strong>🏆 Classifica ATP</strong>
@@ -965,7 +966,6 @@
             </div>
           </header>
 
-          <!-- SEGNAPUNTI LIVE -->
           <div class="card">
             <div class="card-header">
               <h3>Segnapunti live (15 - 30 - 40 → Game → Set)</h3>
@@ -1000,7 +1000,6 @@
             </div>
           </div>
 
-          <!-- FORM PARTITA -->
           <div class="card">
             <div class="card-header">
               <h3 id="titoloForm">Registra nuova partita</h3>
@@ -1013,11 +1012,27 @@
                   <input type="date" id="dataPartita" required />
                 </div>
                 <div class="field">
-                  <label for="categoriaAtp">Tipologia partita</label>
+                  <label for="categoriaAtp">Torneo / Tipologia partita</label>
                   <select id="categoriaAtp" required>
                     <option value="ATP 250">ATP 250 (1°: 250 pt · 2°: 165 pt)</option>
                     <option value="ATP 500">ATP 500 (1°: 500 pt · 2°: 330 pt)</option>
-                    <option value="ATP 1000">ATP 1000 (1°: 1000 pt · 2°: 650 pt)</option>
+                    <optgroup label="ATP Masters 1000 (1°: 1000 pt · 2°: 650 pt)">
+                      <option value="Masters 1000 — Indian Wells Open">Masters 1000 — Indian Wells Open</option>
+                      <option value="Masters 1000 — Miami Open">Masters 1000 — Miami Open</option>
+                      <option value="Masters 1000 — Monte-Carlo Masters">Masters 1000 — Monte-Carlo Masters</option>
+                      <option value="Masters 1000 — Madrid Open">Masters 1000 — Madrid Open</option>
+                      <option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 — Internazionali d'Italia (Roma)</option>
+                      <option value="Masters 1000 — Canadian Open">Masters 1000 — Canadian Open</option>
+                      <option value="Masters 1000 — Cincinnati Open">Masters 1000 — Cincinnati Open</option>
+                      <option value="Masters 1000 — Shanghai Masters">Masters 1000 — Shanghai Masters</option>
+                      <option value="Masters 1000 — Paris Masters">Masters 1000 — Paris Masters</option>
+                    </optgroup>
+                    <optgroup label="Grande Slam (1°: 2000 pt · 2°: 1200 pt)">
+                      <option value="Grand Slam — Australian Open">Grand Slam — Australian Open</option>
+                      <option value="Grand Slam — Roland Garros">Grand Slam — Roland Garros</option>
+                      <option value="Grand Slam — Wimbledon">Grand Slam — Wimbledon</option>
+                      <option value="Grand Slam — US Open">Grand Slam — US Open</option>
+                    </optgroup>
                   </select>
                 </div>
                 <div class="field">
@@ -1089,9 +1104,9 @@
           <header class="header">
             <div>
               <h1>Classifica ATP</h1>
-              <p>Graduatoria per punti ATP accumulati e partite vinte</p>
+              <p>Graduatoria per punti accumulati e partite vinte</p>
             </div>
-            <span class="badge-rule">250/165 · 500/330 · 1000/650</span>
+            <span class="badge-rule">250 · 500 · 1000 · 2000</span>
           </header>
 
           <div class="card">
@@ -1115,7 +1130,7 @@
           </div>
         </section>
 
-        <!-- SEZIONE 4: ANAGRAFICA GIOCATORI (CON MODIFICA) -->
+        <!-- SEZIONE 4: ANAGRAFICA GIOCATORI -->
         <section id="view-anagrafica" class="view-section">
           <header class="header">
             <div>
@@ -1174,7 +1189,7 @@
           <header class="header">
             <div>
               <h1>Statistiche giocatori</h1>
-              <p>Rendimento dettagliato su partite, set, game e punti ATP</p>
+              <p>Rendimento dettagliato su partite, set, game e punti</p>
             </div>
           </header>
 
@@ -1204,7 +1219,7 @@
           <header class="header">
             <div>
               <h1>Storico partite</h1>
-              <p>Tutte le sfide registrate con categoria ATP, campo e punteggi</p>
+              <p>Tutte le sfide registrate con torneo, campo e punteggi</p>
             </div>
           </header>
 
@@ -1214,12 +1229,12 @@
                 <thead>
                   <tr>
                     <th>Data</th>
-                    <th>Categoria</th>
+                    <th>Torneo / Categoria</th>
                     <th>Campo</th>
                     <th>Sfida</th>
                     <th>Punteggio Set</th>
                     <th>Vincitore (1°)</th>
-                    <th>Punti ATP</th>
+                    <th>Punti</th>
                     <th>Azioni</th>
                   </tr>
                 </thead>
@@ -1657,6 +1672,14 @@
       return div.innerHTML;
     }
 
+    function badgeCategoria(cat) {
+      const val = cat || "ATP 250";
+      let cls = "cat-pill";
+      if (val.startsWith("Grand Slam")) cls += " cat-slam";
+      else if (val.startsWith("Masters 1000") || val === "ATP 1000") cls += " cat-masters";
+      return `<span class="${cls}">${escapaHtml(val)}</span>`;
+    }
+
     function badgeSuperficie(superficie) {
       const val = superficie || "Cemento";
       let cls = "surf-cemento";
@@ -1721,7 +1744,6 @@
     selectA.addEventListener("change", aggiornaIntestazioniScoreboard);
     selectB.addEventListener("change", aggiornaIntestazioniScoreboard);
 
-    /* GESTIONE ANAGRAFICA GIOCATORI (AGGIUNTA, MODIFICA, ELIMINAZIONE) */
     function resettaFormGiocatore(svuotaMessaggio = false) {
       editingGiocatoreId = null;
       titoloFormGiocatore.textContent = "Aggiungi nuovo giocatore";
@@ -1866,7 +1888,6 @@
       }
     }
 
-    /* GESTIONE PARTITE */
     function resettaForm(svuotaMessaggio = false) {
       editingId = null;
       titoloForm.textContent = "Registra nuova partita";
@@ -2042,7 +2063,7 @@
           tbody.innerHTML = partite.map(p => `
             <tr>
               <td>${escapaHtml(p.data_partita)}</td>
-              <td><span class="cat-pill">${escapaHtml(p.categoria_atp || "ATP 250")}</span></td>
+              <td>${badgeCategoria(p.categoria_atp)}</td>
               <td>${badgeSuperficie(p.superficie)}</td>
               <td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
               <td><strong>${escapaHtml(formattaPunteggioSet(p))}</strong></td>
@@ -2137,7 +2158,7 @@
         }
 
         resettaForm(false);
-        feedback.textContent = isEdit ? "Partita aggiornata, punti ATP e classifica ricalcolati!" : "Partita salvata, punti ATP e classifica aggiornati!";
+        feedback.textContent = isEdit ? "Partita aggiornata, punti e classifica ricalcolati!" : "Partita salvata, punti e classifica aggiornati!";
         feedback.className = "msg ok";
         await caricaPartite();
       } catch (_) {

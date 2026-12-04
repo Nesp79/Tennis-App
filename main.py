@@ -12,13 +12,43 @@ from pydantic import BaseModel, Field
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 SQLITE_PATH = "tennis.db"
 
-CategoriaATP = Literal["ATP 250", "ATP 500", "ATP 1000"]
+CategoriaATP = Literal[
+    "ATP 250",
+    "ATP 500",
+    "ATP 1000",
+    "Masters 1000 — Indian Wells Open",
+    "Masters 1000 — Miami Open",
+    "Masters 1000 — Monte-Carlo Masters",
+    "Masters 1000 — Madrid Open",
+    "Masters 1000 — Internazionali d'Italia (Roma)",
+    "Masters 1000 — Canadian Open",
+    "Masters 1000 — Cincinnati Open",
+    "Masters 1000 — Shanghai Masters",
+    "Masters 1000 — Paris Masters",
+    "Grand Slam — Australian Open",
+    "Grand Slam — Roland Garros",
+    "Grand Slam — Wimbledon",
+    "Grand Slam — US Open",
+]
 SuperficieCampo = Literal["Cemento", "Erba", "Terra rossa"]
 
 PUNTI_ATP_PER_CATEGORIA: dict[str, tuple[int, int]] = {
     "ATP 250": (250, 165),
     "ATP 500": (500, 330),
     "ATP 1000": (1000, 650),
+    "Masters 1000 — Indian Wells Open": (1000, 650),
+    "Masters 1000 — Miami Open": (1000, 650),
+    "Masters 1000 — Monte-Carlo Masters": (1000, 650),
+    "Masters 1000 — Madrid Open": (1000, 650),
+    "Masters 1000 — Internazionali d'Italia (Roma)": (1000, 650),
+    "Masters 1000 — Canadian Open": (1000, 650),
+    "Masters 1000 — Cincinnati Open": (1000, 650),
+    "Masters 1000 — Shanghai Masters": (1000, 650),
+    "Masters 1000 — Paris Masters": (1000, 650),
+    "Grand Slam — Australian Open": (2000, 1200),
+    "Grand Slam — Roland Garros": (2000, 1200),
+    "Grand Slam — Wimbledon": (2000, 1200),
+    "Grand Slam — US Open": (2000, 1200),
 }
 
 CREATE_PARTITE_PG = """
@@ -307,7 +337,6 @@ def aggiorna_giocatore(giocatore_id: int, giocatore: GiocatoreCreate):
                 (nome, cognome, note, giocatore_id),
             )
 
-            # Aggiorna automaticamente anche il nome nelle partite registrate
             if vecchio_nome_completo and vecchio_nome_completo != nuovo_nome_completo:
                 cur.execute(
                     _sql("UPDATE partite SET giocatore_a = %s WHERE giocatore_a = %s"),
