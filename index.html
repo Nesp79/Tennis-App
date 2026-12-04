@@ -30,6 +30,7 @@
       --warn-border: #fde68a;
       --warn-text: #92400e;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --sidebar-w: 260px;
     }
 
     * {
@@ -41,14 +42,155 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 1.5rem 1rem 3rem;
+      padding: 0;
       line-height: 1.45;
       -webkit-text-size-adjust: 100%;
     }
 
+    /* LAYOUT CON MENÙ LATERALE */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 1.35rem 1rem;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 1000;
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.4rem 1.15rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 1rem;
+    }
+
+    .sidebar-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .sidebar-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 0.15rem;
+    }
+
+    .btn-close-sidebar {
+      display: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 0.35rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 0.72rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.76rem;
+      color: #94a3b8;
+      padding-left: 0.4rem;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 900;
+    }
+
+    .sidebar-backdrop.show {
+      display: block;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 1.5rem 1.25rem 3rem;
+      min-width: 0;
+    }
+
     .container {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
+    }
+
+    .topbar-mobile {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-menu-toggle {
+      background: #0f172a;
+      color: #fff;
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
     }
 
     .net-alert {
@@ -73,12 +215,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
     }
 
     .header h1 {
       margin: 0;
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -105,7 +247,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
     }
 
     .player-card {
@@ -116,7 +258,6 @@
       padding: 1.25rem;
       text-align: center;
       box-shadow: var(--shadow);
-      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
     .player-card.leader {
@@ -166,7 +307,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 1.25rem 1.35rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
       box-shadow: var(--shadow);
     }
 
@@ -203,6 +344,41 @@
 
     .editing-pill.active {
       display: inline-block;
+    }
+
+    /* QUICK ACTIONS HOME */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+
+    .quick-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.95rem 1rem;
+      border-radius: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quick-btn strong {
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .quick-btn span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
     }
 
     /* SEGNAPUNTI LIVE 15 - 30 - 40 -> GAME -> SET */
@@ -613,15 +789,36 @@
       color: var(--accent-dark);
     }
 
-    @media (max-width: 640px) {
-      body {
-        padding: 1rem 0.75rem 2.5rem;
+    @media (max-width: 860px) {
+      .sidebar {
+        transform: translateX(-100%);
       }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .btn-close-sidebar {
+        display: inline-block;
+      }
+
+      .main-area {
+        margin-left: 0;
+        padding: 1rem 0.85rem 2.5rem;
+      }
+
+      .topbar-mobile {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 640px) {
       .header h1 {
-        font-size: 1.45rem;
+        font-size: 1.4rem;
       }
       .scoreboard,
-      .live-grid {
+      .live-grid,
+      .quick-grid {
         grid-template-columns: 1fr;
       }
       .pts,
@@ -635,266 +832,404 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <div id="netAlert" class="net-alert"></div>
+  <div class="app-shell">
+    <!-- SFONDO MOBILE PER CHIUSURA MENÙ -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="chiudiMenuLaterale()"></div>
 
-    <header class="header">
-      <div>
-        <h1>Sfide Tennis — Testa a Testa</h1>
-        <p>Segnapunti live 15-30-40 → game → set, classifica ATP e storico sfide</p>
-      </div>
-      <span class="badge-rule">15-30-40 · Game & Set Live · ATP</span>
-    </header>
-
-    <!-- RIEPILOGO PUNTI -->
-    <section class="scoreboard">
-      <div class="player-card" id="cardA">
-        <div class="player-label">Giocatore A</div>
-        <h2 id="nomeCardA">Giocatore A</h2>
-        <div class="pts"><span id="totPuntiA">0</span> <span class="unit">pt</span></div>
-        <div class="player-meta" id="vittorieA">0 vittorie</div>
-      </div>
-      <div class="player-card" id="cardB">
-        <div class="player-label">Giocatore B</div>
-        <h2 id="nomeCardB">Giocatore B</h2>
-        <div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div>
-        <div class="player-meta" id="vittorieB">0 vittorie</div>
-      </div>
-    </section>
-
-    <!-- SEGNAPUNTI LIVE 15 - 30 - 40 -> GAME -> SET -->
-    <section class="card">
-      <div class="card-header">
-        <h3>Segnapunti live (15 - 30 - 40 → Game → Set)</h3>
-        <span id="statoGameBadge" class="live-status-badge">1° Set · Inizio game</span>
-      </div>
-
-      <div id="liveSetsStrip" class="live-sets-strip"></div>
-
-      <div class="live-status-bar">
-        <div id="riepilogoSetVinti">Set vinti: 0 - 0</div>
-        <div id="ultimoEventoLive" class="card-sub">Pronto a segnare</div>
-      </div>
-
-      <div class="live-grid">
-        <div class="live-box">
-          <div class="live-player-name" id="nomeLiveA">Giocatore A</div>
-          <div class="live-games-sub" id="gameLiveA">Game nel set: 0</div>
-          <div class="live-score" id="puntiLiveA">0</div>
-          <button type="button" id="btnPuntoA" class="btn-point" onclick="segnaPunto('A')">+ Punto Giocatore A</button>
+    <!-- MENÙ LATERALE -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div>
+          <div class="sidebar-title">Sfide Tennis</div>
+          <div class="sidebar-sub">Testa a Testa & ATP</div>
         </div>
-        <div class="live-box">
-          <div class="live-player-name" id="nomeLiveB">Giocatore B</div>
-          <div class="live-games-sub" id="gameLiveB">Game nel set: 0</div>
-          <div class="live-score" id="puntiLiveB">0</div>
-          <button type="button" id="btnPuntoB" class="btn-point" onclick="segnaPunto('B')">+ Punto Giocatore B</button>
-        </div>
+        <button type="button" class="btn-close-sidebar" onclick="chiudiMenuLaterale()">✕</button>
       </div>
 
-      <div class="actions-form">
-        <button type="button" class="btn-secondary" onclick="annullaUltimoPunto()">Annulla ultimo punto</button>
-        <button type="button" class="btn-secondary" onclick="azzeraMatchLive()">Nuovo match live / Azzera</button>
-      </div>
-    </section>
+      <nav class="nav-list">
+        <button type="button" class="nav-btn active" data-view="home" onclick="apriSezione('home')">
+          <span>🏠</span> Panoramica
+        </button>
+        <button type="button" class="nav-btn" data-view="nuova-partita" onclick="apriSezione('nuova-partita')">
+          <span>🎾</span> Nuova partita & Live
+        </button>
+        <button type="button" class="nav-btn" data-view="classifica" onclick="apriSezione('classifica')">
+          <span>🏆</span> Classifica ATP
+        </button>
+        <button type="button" class="nav-btn" data-view="anagrafica" onclick="apriSezione('anagrafica')">
+          <span>👥</span> Anagrafica giocatori
+        </button>
+        <button type="button" class="nav-btn" data-view="statistiche" onclick="apriSezione('statistiche')">
+          <span>📊</span> Statistiche
+        </button>
+        <button type="button" class="nav-btn" data-view="storico" onclick="apriSezione('storico')">
+          <span>📋</span> Storico partite
+        </button>
+      </nav>
 
-    <!-- CLASSIFICA GIOCATORI (PUNTI ATP) -->
-    <section class="card">
-      <div class="card-header">
-        <h3>Classifica giocatori</h3>
-        <span class="card-sub">1° / 2° posto: 250/165 · 500/330 · 1000/650</span>
+      <div class="sidebar-footer">
+        ATP 250 / 500 / 1000 · Segnapunti 15-30-40
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Pos.</th>
-              <th>Giocatore</th>
-              <th>Punti ATP</th>
-              <th>Vittorie</th>
-              <th>Partite</th>
-              <th>% Vittorie</th>
-            </tr>
-          </thead>
-          <tbody id="tabellaClassifica">
-            <tr><td colspan="6">Nessun giocatore in classifica.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </aside>
 
-    <!-- ANAGRAFICA GIOCATORI -->
-    <section class="card">
-      <div class="card-header">
-        <h3>Anagrafica giocatori</h3>
-      </div>
-      <form id="formGiocatore">
-        <div class="row">
-          <div class="field">
-            <label for="nomeGiocatore">Nome</label>
-            <input type="text" id="nomeGiocatore" placeholder="Es. Marco" maxlength="60" required />
-          </div>
-          <div class="field">
-            <label for="cognomeGiocatore">Cognome</label>
-            <input type="text" id="cognomeGiocatore" placeholder="Es. Rossi" maxlength="60" required />
-          </div>
-          <div class="field">
-            <label for="noteGiocatore">Note</label>
-            <input type="text" id="noteGiocatore" placeholder="Es. Mancino, preferisce terra" maxlength="300" />
-          </div>
-        </div>
-        <div class="actions-form">
-          <button type="submit" class="btn-primary">Aggiungi giocatore</button>
-        </div>
-        <div id="feedbackGiocatore" class="msg"></div>
-      </form>
-
-      <div class="table-wrap anagrafica-list">
-        <table>
-          <thead>
-            <tr>
-              <th>Cognome</th>
-              <th>Nome</th>
-              <th>Note</th>
-              <th>Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="tabellaGiocatori">
-            <tr><td colspan="4">Nessun giocatore in anagrafica.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- STATISTICHE DETTAGLIATE -->
-    <section class="card">
-      <div class="card-header">
-        <h3>Statistiche giocatori</h3>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Giocatore</th>
-              <th>Partite (V / G)</th>
-              <th>% Vittorie</th>
-              <th>Set (V - P)</th>
-              <th>Game (V - P)</th>
-              <th>Punti ATP</th>
-            </tr>
-          </thead>
-          <tbody id="tabellaStatistiche">
-            <tr><td colspan="6">Nessun dato disponibile.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- FORM NUOVA PARTITA / MODIFICA -->
-    <section class="card">
-      <div class="card-header">
-        <h3 id="titoloForm">Registra nuova partita</h3>
-        <span id="badgeModifica" class="editing-pill">Modalità modifica</span>
-      </div>
-      <form id="formPartita">
-        <div class="row">
-          <div class="field">
-            <label for="dataPartita">Data</label>
-            <input type="date" id="dataPartita" required />
-          </div>
-          <div class="field">
-            <label for="categoriaAtp">Tipologia partita</label>
-            <select id="categoriaAtp" required>
-              <option value="ATP 250">ATP 250 (1°: 250 pt · 2°: 165 pt)</option>
-              <option value="ATP 500">ATP 500 (1°: 500 pt · 2°: 330 pt)</option>
-              <option value="ATP 1000">ATP 1000 (1°: 1000 pt · 2°: 650 pt)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="superficieCampo">Tipologia di campo</label>
-            <select id="superficieCampo" required>
-              <option value="Cemento">Cemento</option>
-              <option value="Erba">Erba</option>
-              <option value="Terra rossa">Terra rossa</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="maxSet">Set da giocare</label>
-            <select id="maxSet" required>
-              <option value="3">3 set (2 su 3)</option>
-              <option value="1">1 set (partita secca)</option>
-            </select>
-          </div>
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="main-area">
+      <div class="container">
+        <!-- BARRA SUPERIORE MOBILE -->
+        <div class="topbar-mobile">
+          <button type="button" class="btn-menu-toggle" onclick="apriMenuLaterale()">☰ Menù</button>
+          <strong id="mobileCurrentTitle" style="font-size: 0.95rem;">Panoramica</strong>
         </div>
 
-        <div class="row">
-          <div class="field">
-            <label for="giocatoreA">Giocatore A</label>
-            <select id="giocatoreA" required></select>
-          </div>
-          <div class="field">
-            <label for="giocatoreB">Giocatore B</label>
-            <select id="giocatoreB" required></select>
-          </div>
-        </div>
+        <div id="netAlert" class="net-alert"></div>
 
-        <div class="row">
-          <div class="set-box" id="boxSet1">
-            <label>1° Set (A - B)</label>
-            <div class="set-inputs">
-              <input type="number" id="set1A" inputmode="numeric" min="0" max="15" required />
-              <span class="sep">-</span>
-              <input type="number" id="set1B" inputmode="numeric" min="0" max="15" required />
+        <!-- SEZIONE 1: HOME / PANORAMICA PULITA -->
+        <section id="view-home" class="view-section active">
+          <header class="header">
+            <div>
+              <h1>Sfide Tennis — Testa a Testa</h1>
+              <p>Riepilogo sfide e accesso rapido dal menù laterale</p>
+            </div>
+            <span class="badge-rule">ATP 250 / 500 / 1000</span>
+          </header>
+
+          <div class="scoreboard">
+            <div class="player-card" id="cardA">
+              <div class="player-label">Giocatore A</div>
+              <h2 id="nomeCardA">Giocatore A</h2>
+              <div class="pts"><span id="totPuntiA">0</span> <span class="unit">pt</span></div>
+              <div class="player-meta" id="vittorieA">0 vittorie</div>
+            </div>
+            <div class="player-card" id="cardB">
+              <div class="player-label">Giocatore B</div>
+              <h2 id="nomeCardB">Giocatore B</h2>
+              <div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div>
+              <div class="player-meta" id="vittorieB">0 vittorie</div>
             </div>
           </div>
-          <div class="set-box" id="boxSet2">
-            <label>2° Set (A - B)</label>
-            <div class="set-inputs">
-              <input type="number" id="set2A" inputmode="numeric" min="0" max="7" required />
-              <span class="sep">-</span>
-              <input type="number" id="set2B" inputmode="numeric" min="0" max="7" required />
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Accesso rapido</h3>
+              <span class="card-sub">Usa il menù laterale per tutte le funzioni</span>
+            </div>
+            <div class="quick-grid">
+              <button type="button" class="quick-btn" onclick="apriSezione('nuova-partita')">
+                <strong>🎾 Nuova partita & Segnapunti Live</strong>
+                <span>Segna 15-30-40, game e set o registra il risultato</span>
+              </button>
+              <button type="button" class="quick-btn" onclick="apriSezione('classifica')">
+                <strong>🏆 Classifica ATP</strong>
+                <span>Punti accumulati, vittorie e percentuale</span>
+              </button>
+              <button type="button" class="quick-btn" onclick="apriSezione('anagrafica')">
+                <strong>👥 Anagrafica giocatori</strong>
+                <span>Aggiungi, modifica o elimina i giocatori</span>
+              </button>
+              <button type="button" class="quick-btn" onclick="apriSezione('storico')">
+                <strong>📋 Storico & Statistiche</strong>
+                <span>Consulta le partite giocate, superfici e set</span>
+              </button>
             </div>
           </div>
-          <div class="set-box" id="boxSet3">
-            <label>3° Set / Tie-break (se 1-1)</label>
-            <div class="set-inputs">
-              <input type="number" id="set3A" inputmode="numeric" min="0" max="15" />
-              <span class="sep">-</span>
-              <input type="number" id="set3B" inputmode="numeric" min="0" max="15" />
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Ultime 3 partite</h3>
+              <button type="button" class="btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" onclick="apriSezione('storico')">Vedi tutte</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Sfida</th>
+                    <th>Punteggio</th>
+                    <th>Vincitore</th>
+                  </tr>
+                </thead>
+                <tbody id="tabellaUltimePartite">
+                  <tr><td colspan="4">Nessuna partita registrata.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="actions-form">
-          <button type="submit" id="btnSubmit" class="btn-primary">Salva partita</button>
-          <button type="button" id="btnAnnulla" class="btn-secondary" style="display:none;" onclick="annullaModifica()">Annulla</button>
-        </div>
-        <div id="feedback" class="msg"></div>
-      </form>
-    </section>
+        <!-- SEZIONE 2: NUOVA PARTITA & SEGNAPUNTI LIVE -->
+        <section id="view-nuova-partita" class="view-section">
+          <header class="header">
+            <div>
+              <h1>Nuova partita & Segnapunti Live</h1>
+              <p>Segna i punti 15-30-40 oppure inserisci direttamente i set</p>
+            </div>
+          </header>
 
-    <!-- STORICO PARTITE -->
-    <section class="card">
-      <div class="card-header">
-        <h3>Storico partite</h3>
+          <!-- SEGNAPUNTI LIVE -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Segnapunti live (15 - 30 - 40 → Game → Set)</h3>
+              <span id="statoGameBadge" class="live-status-badge">1° Set · Inizio game</span>
+            </div>
+
+            <div id="liveSetsStrip" class="live-sets-strip"></div>
+
+            <div class="live-status-bar">
+              <div id="riepilogoSetVinti">Set vinti: 0 - 0</div>
+              <div id="ultimoEventoLive" class="card-sub">Pronto a segnare</div>
+            </div>
+
+            <div class="live-grid">
+              <div class="live-box">
+                <div class="live-player-name" id="nomeLiveA">Giocatore A</div>
+                <div class="live-games-sub" id="gameLiveA">Game nel 1° set: 0</div>
+                <div class="live-score" id="puntiLiveA">0</div>
+                <button type="button" id="btnPuntoA" class="btn-point" onclick="segnaPunto('A')">+ Punto Giocatore A</button>
+              </div>
+              <div class="live-box">
+                <div class="live-player-name" id="nomeLiveB">Giocatore B</div>
+                <div class="live-games-sub" id="gameLiveB">Game nel 1° set: 0</div>
+                <div class="live-score" id="puntiLiveB">0</div>
+                <button type="button" id="btnPuntoB" class="btn-point" onclick="segnaPunto('B')">+ Punto Giocatore B</button>
+              </div>
+            </div>
+
+            <div class="actions-form">
+              <button type="button" class="btn-secondary" onclick="annullaUltimoPunto()">Annulla ultimo punto</button>
+              <button type="button" class="btn-secondary" onclick="azzeraMatchLive()">Nuovo match live / Azzera</button>
+            </div>
+          </div>
+
+          <!-- FORM PARTITA -->
+          <div class="card">
+            <div class="card-header">
+              <h3 id="titoloForm">Registra nuova partita</h3>
+              <span id="badgeModifica" class="editing-pill">Modalità modifica</span>
+            </div>
+            <form id="formPartita">
+              <div class="row">
+                <div class="field">
+                  <label for="dataPartita">Data</label>
+                  <input type="date" id="dataPartita" required />
+                </div>
+                <div class="field">
+                  <label for="categoriaAtp">Tipologia partita</label>
+                  <select id="categoriaAtp" required>
+                    <option value="ATP 250">ATP 250 (1°: 250 pt · 2°: 165 pt)</option>
+                    <option value="ATP 500">ATP 500 (1°: 500 pt · 2°: 330 pt)</option>
+                    <option value="ATP 1000">ATP 1000 (1°: 1000 pt · 2°: 650 pt)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="superficieCampo">Tipologia di campo</label>
+                  <select id="superficieCampo" required>
+                    <option value="Cemento">Cemento</option>
+                    <option value="Erba">Erba</option>
+                    <option value="Terra rossa">Terra rossa</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="maxSet">Set da giocare</label>
+                  <select id="maxSet" required>
+                    <option value="3">3 set (2 su 3)</option>
+                    <option value="1">1 set (partita secca)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="giocatoreA">Giocatore A</label>
+                  <select id="giocatoreA" required></select>
+                </div>
+                <div class="field">
+                  <label for="giocatoreB">Giocatore B</label>
+                  <select id="giocatoreB" required></select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="set-box" id="boxSet1">
+                  <label>1° Set (A - B)</label>
+                  <div class="set-inputs">
+                    <input type="number" id="set1A" inputmode="numeric" min="0" max="15" required />
+                    <span class="sep">-</span>
+                    <input type="number" id="set1B" inputmode="numeric" min="0" max="15" required />
+                  </div>
+                </div>
+                <div class="set-box" id="boxSet2">
+                  <label>2° Set (A - B)</label>
+                  <div class="set-inputs">
+                    <input type="number" id="set2A" inputmode="numeric" min="0" max="7" required />
+                    <span class="sep">-</span>
+                    <input type="number" id="set2B" inputmode="numeric" min="0" max="7" required />
+                  </div>
+                </div>
+                <div class="set-box" id="boxSet3">
+                  <label>3° Set / Tie-break (se 1-1)</label>
+                  <div class="set-inputs">
+                    <input type="number" id="set3A" inputmode="numeric" min="0" max="15" />
+                    <span class="sep">-</span>
+                    <input type="number" id="set3B" inputmode="numeric" min="0" max="15" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="actions-form">
+                <button type="submit" id="btnSubmit" class="btn-primary">Salva partita</button>
+                <button type="button" id="btnAnnulla" class="btn-secondary" style="display:none;" onclick="annullaModifica()">Annulla</button>
+              </div>
+              <div id="feedback" class="msg"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- SEZIONE 3: CLASSIFICA ATP -->
+        <section id="view-classifica" class="view-section">
+          <header class="header">
+            <div>
+              <h1>Classifica ATP</h1>
+              <p>Graduatoria per punti ATP accumulati e partite vinte</p>
+            </div>
+            <span class="badge-rule">250/165 · 500/330 · 1000/650</span>
+          </header>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pos.</th>
+                    <th>Giocatore</th>
+                    <th>Punti ATP</th>
+                    <th>Vittorie</th>
+                    <th>Partite</th>
+                    <th>% Vittorie</th>
+                  </tr>
+                </thead>
+                <tbody id="tabellaClassifica">
+                  <tr><td colspan="6">Nessun giocatore in classifica.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEZIONE 4: ANAGRAFICA GIOCATORI (CON MODIFICA) -->
+        <section id="view-anagrafica" class="view-section">
+          <header class="header">
+            <div>
+              <h1>Anagrafica giocatori</h1>
+              <p>Inserisci, modifica o rimuovi i giocatori dal database</p>
+            </div>
+          </header>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 id="titoloFormGiocatore">Aggiungi nuovo giocatore</h3>
+              <span id="badgeModificaGiocatore" class="editing-pill">Modifica giocatore</span>
+            </div>
+            <form id="formGiocatore">
+              <div class="row">
+                <div class="field">
+                  <label for="nomeGiocatore">Nome</label>
+                  <input type="text" id="nomeGiocatore" placeholder="Es. Marco" maxlength="60" required />
+                </div>
+                <div class="field">
+                  <label for="cognomeGiocatore">Cognome</label>
+                  <input type="text" id="cognomeGiocatore" placeholder="Es. Rossi" maxlength="60" required />
+                </div>
+                <div class="field">
+                  <label for="noteGiocatore">Note</label>
+                  <input type="text" id="noteGiocatore" placeholder="Es. Mancino, preferisce terra" maxlength="300" />
+                </div>
+              </div>
+              <div class="actions-form">
+                <button type="submit" id="btnSubmitGiocatore" class="btn-primary">Aggiungi giocatore</button>
+                <button type="button" id="btnAnnullaGiocatore" class="btn-secondary" style="display:none;" onclick="annullaModificaGiocatore()">Annulla</button>
+              </div>
+              <div id="feedbackGiocatore" class="msg"></div>
+            </form>
+
+            <div class="table-wrap anagrafica-list">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cognome</th>
+                    <th>Nome</th>
+                    <th>Note</th>
+                    <th>Azioni</th>
+                  </tr>
+                </thead>
+                <tbody id="tabellaGiocatori">
+                  <tr><td colspan="4">Nessun giocatore in anagrafica.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEZIONE 5: STATISTICHE -->
+        <section id="view-statistiche" class="view-section">
+          <header class="header">
+            <div>
+              <h1>Statistiche giocatori</h1>
+              <p>Rendimento dettagliato su partite, set, game e punti ATP</p>
+            </div>
+          </header>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Giocatore</th>
+                    <th>Partite (V / G)</th>
+                    <th>% Vittorie</th>
+                    <th>Set (V - P)</th>
+                    <th>Game (V - P)</th>
+                    <th>Punti ATP</th>
+                  </tr>
+                </thead>
+                <tbody id="tabellaStatistiche">
+                  <tr><td colspan="6">Nessun dato disponibile.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEZIONE 6: STORICO PARTITE -->
+        <section id="view-storico" class="view-section">
+          <header class="header">
+            <div>
+              <h1>Storico partite</h1>
+              <p>Tutte le sfide registrate con categoria ATP, campo e punteggi</p>
+            </div>
+          </header>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Categoria</th>
+                    <th>Campo</th>
+                    <th>Sfida</th>
+                    <th>Punteggio Set</th>
+                    <th>Vincitore (1°)</th>
+                    <th>Punti ATP</th>
+                    <th>Azioni</th>
+                  </tr>
+                </thead>
+                <tbody id="tabellaPartite"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Categoria</th>
-              <th>Campo</th>
-              <th>Sfida</th>
-              <th>Punteggio Set</th>
-              <th>Vincitore (1°)</th>
-              <th>Punti ATP</th>
-              <th>Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="tabellaPartite"></tbody>
-        </table>
-      </div>
-    </section>
+    </main>
   </div>
 
   <script>
@@ -903,11 +1238,21 @@
     const STATS_URL = `${BASE_API}/statistiche`;
     const PLAYERS_URL = `${BASE_API}/giocatori`;
 
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const mobileCurrentTitle = document.getElementById("mobileCurrentTitle");
+
     const netAlert = document.getElementById("netAlert");
     const formGiocatore = document.getElementById("formGiocatore");
+    const titoloFormGiocatore = document.getElementById("titoloFormGiocatore");
+    const badgeModificaGiocatore = document.getElementById("badgeModificaGiocatore");
+    const btnSubmitGiocatore = document.getElementById("btnSubmitGiocatore");
+    const btnAnnullaGiocatore = document.getElementById("btnAnnullaGiocatore");
     const feedbackGiocatore = document.getElementById("feedbackGiocatore");
     const tabellaGiocatori = document.getElementById("tabellaGiocatori");
     const tabellaClassifica = document.getElementById("tabellaClassifica");
+    const tabellaUltimePartite = document.getElementById("tabellaUltimePartite");
+
     const selectCategoriaAtp = document.getElementById("categoriaAtp");
     const selectSuperficie = document.getElementById("superficieCampo");
     const selectMaxSet = document.getElementById("maxSet");
@@ -944,6 +1289,38 @@
     let giocatoriCache = [];
     let partiteCache = [];
     let editingId = null;
+    let editingGiocatoreId = null;
+
+    const NOMI_SEZIONI = {
+      "home": "Panoramica",
+      "nuova-partita": "Nuova partita & Live",
+      "classifica": "Classifica ATP",
+      "anagrafica": "Anagrafica giocatori",
+      "statistiche": "Statistiche",
+      "storico": "Storico partite"
+    };
+
+    function apriMenuLaterale() {
+      sidebar.classList.add("open");
+      sidebarBackdrop.classList.add("show");
+    }
+
+    function chiudiMenuLaterale() {
+      sidebar.classList.remove("open");
+      sidebarBackdrop.classList.remove("show");
+    }
+
+    function apriSezione(viewId) {
+      document.querySelectorAll(".view-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === `view-${viewId}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewId);
+      });
+      mobileCurrentTitle.textContent = NOMI_SEZIONI[viewId] || "Sfide Tennis";
+      chiudiMenuLaterale();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     const SCALA_PUNTI = ["0", "15", "30", "40"];
 
@@ -1025,8 +1402,8 @@
       puntiLiveAEl.textContent = labelA;
       puntiLiveBEl.textContent = labelB;
 
-      const gA = liveState.setCompletati[idxCorrente] && liveState.matchFinito ? liveState.gameA[idxCorrente] : (liveState.gameA[idxCorrente] ?? 0);
-      const gB = liveState.setCompletati[idxCorrente] && liveState.matchFinito ? liveState.gameB[idxCorrente] : (liveState.gameB[idxCorrente] ?? 0);
+      const gA = liveState.gameA[idxCorrente] ?? 0;
+      const gB = liveState.gameB[idxCorrente] ?? 0;
 
       gameLiveAEl.textContent = `Game nel ${liveState.setCorrente}° set: ${gA}`;
       gameLiveBEl.textContent = `Game nel ${liveState.setCorrente}° set: ${gB}`;
@@ -1344,6 +1721,42 @@
     selectA.addEventListener("change", aggiornaIntestazioniScoreboard);
     selectB.addEventListener("change", aggiornaIntestazioniScoreboard);
 
+    /* GESTIONE ANAGRAFICA GIOCATORI (AGGIUNTA, MODIFICA, ELIMINAZIONE) */
+    function resettaFormGiocatore(svuotaMessaggio = false) {
+      editingGiocatoreId = null;
+      titoloFormGiocatore.textContent = "Aggiungi nuovo giocatore";
+      badgeModificaGiocatore.classList.remove("active");
+      btnSubmitGiocatore.textContent = "Aggiungi giocatore";
+      btnAnnullaGiocatore.style.display = "none";
+      document.getElementById("nomeGiocatore").value = "";
+      document.getElementById("cognomeGiocatore").value = "";
+      document.getElementById("noteGiocatore").value = "";
+      if (svuotaMessaggio) {
+        feedbackGiocatore.textContent = "";
+      }
+    }
+
+    function annullaModificaGiocatore() {
+      resettaFormGiocatore(true);
+    }
+
+    function iniziaModificaGiocatore(id) {
+      const g = giocatoriCache.find(item => item.id === id);
+      if (!g) return;
+
+      editingGiocatoreId = g.id;
+      document.getElementById("nomeGiocatore").value = g.nome;
+      document.getElementById("cognomeGiocatore").value = g.cognome;
+      document.getElementById("noteGiocatore").value = g.note || "";
+
+      titoloFormGiocatore.textContent = `Modifica giocatore: ${g.nome_completo}`;
+      badgeModificaGiocatore.classList.add("active");
+      btnSubmitGiocatore.textContent = "Salva modifiche";
+      btnAnnullaGiocatore.style.display = "inline-block";
+      feedbackGiocatore.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     async function caricaGiocatori() {
       try {
         const res = await fetch(PLAYERS_URL);
@@ -1361,6 +1774,7 @@
               <td>${escapaHtml(g.nome)}</td>
               <td>${g.note ? escapaHtml(g.note) : `<span class="note-muted">—</span>`}</td>
               <td>
+                <button type="button" class="btn-edit" onclick="iniziaModificaGiocatore(${g.id})">Modifica</button>
                 <button type="button" class="btn-del" onclick="eliminaGiocatore(${g.id})">Elimina</button>
               </td>
             </tr>
@@ -1389,9 +1803,13 @@
         return;
       }
 
+      const isEditPlayer = editingGiocatoreId !== null;
+      const url = isEditPlayer ? `${PLAYERS_URL}/${editingGiocatoreId}` : PLAYERS_URL;
+      const method = isEditPlayer ? "PUT" : "POST";
+
       try {
-        const res = await fetch(PLAYERS_URL, {
-          method: "POST",
+        const res = await fetch(url, {
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
@@ -1403,21 +1821,23 @@
           return;
         }
 
-        const creato = await res.json();
-        document.getElementById("nomeGiocatore").value = "";
-        document.getElementById("cognomeGiocatore").value = "";
-        document.getElementById("noteGiocatore").value = "";
-        feedbackGiocatore.textContent = `Giocatore "${creato.nome_completo}" aggiunto all'anagrafica.`;
+        const salvato = await res.json();
+        resettaFormGiocatore(false);
+        feedbackGiocatore.textContent = isEditPlayer
+          ? `Dati di "${salvato.nome_completo}" aggiornati!`
+          : `Giocatore "${salvato.nome_completo}" aggiunto all'anagrafica.`;
         feedbackGiocatore.className = "msg ok";
 
         await caricaGiocatori();
-        if (giocatoriCache.length === 1) {
-          selectA.value = creato.nome_completo;
-        } else if (giocatoriCache.length === 2 && selectA.value !== creato.nome_completo) {
-          selectB.value = creato.nome_completo;
+        if (!isEditPlayer) {
+          if (giocatoriCache.length === 1) {
+            selectA.value = salvato.nome_completo;
+          } else if (giocatoriCache.length === 2 && selectA.value !== salvato.nome_completo) {
+            selectB.value = salvato.nome_completo;
+          }
         }
         aggiornaIntestazioniScoreboard();
-        await caricaStatistiche();
+        await caricaPartite();
       } catch (_) {
         feedbackGiocatore.textContent = "Errore di rete durante il salvataggio del giocatore.";
         feedbackGiocatore.className = "msg err";
@@ -1433,6 +1853,9 @@
           feedbackGiocatore.className = "msg err";
           return;
         }
+        if (editingGiocatoreId === id) {
+          resettaFormGiocatore(false);
+        }
         feedbackGiocatore.textContent = "Giocatore eliminato dall'anagrafica.";
         feedbackGiocatore.className = "msg ok";
         await caricaGiocatori();
@@ -1443,6 +1866,7 @@
       }
     }
 
+    /* GESTIONE PARTITE */
     function resettaForm(svuotaMessaggio = false) {
       editingId = null;
       titoloForm.textContent = "Registra nuova partita";
@@ -1493,7 +1917,7 @@
       btnSubmit.textContent = "Aggiorna partita";
       btnAnnulla.style.display = "inline-block";
       feedback.textContent = "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      apriSezione("nuova-partita");
     }
 
     function renderClassifica(giocatoriStats) {
@@ -1613,6 +2037,7 @@
 
         if (partite.length === 0) {
           tbody.innerHTML = `<tr><td colspan="8">Nessuna partita registrata.</td></tr>`;
+          tabellaUltimePartite.innerHTML = `<tr><td colspan="4">Nessuna partita registrata.</td></tr>`;
         } else {
           tbody.innerHTML = partite.map(p => `
             <tr>
@@ -1627,6 +2052,15 @@
                 <button class="btn-edit" onclick="iniziaModifica(${p.id})">Modifica</button>
                 <button class="btn-del" onclick="eliminaPartita(${p.id})">Elimina</button>
               </td>
+            </tr>
+          `).join("");
+
+          tabellaUltimePartite.innerHTML = partite.slice(0, 3).map(p => `
+            <tr>
+              <td>${escapaHtml(p.data_partita)}</td>
+              <td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
+              <td><strong>${escapaHtml(formattaPunteggioSet(p))}</strong></td>
+              <td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td>
             </tr>
           `).join("");
         }

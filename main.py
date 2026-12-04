@@ -256,6 +256,82 @@ def crea_giocatore(giocatore: GiocatoreCreate):
     return _formatta_giocatore(dict(riga))
 
 
+@app.put("/api/giocatori/{giocatore_id}", response_model=GiocatoreOut)
+def aggiorna_giocatore(giocatore_id: int, giocatore: GiocatoreCreate):
+    nome = giocatore.nome.strip()
+    cognome = giocatore.cognome.strip()
+    note = giocatore.note.strip() if giocatore.note and giocatore.note.strip() else None
+
+    if not nome or not cognome:
+        raise HTTPException(status_code=400, detail="Nome e cognome sono obbligatori.")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                _sql("SELECT id, nome, cognome, note FROM giocatori WHERE id = %s"),
+                (giocatore_id,),
+            )
+            attuale = cur.fetchone()
+            if not attuale:
+                raise HTTPException(status_code=404, detail="Giocatore non trovato.")
+
+            vecchio_nome_completo = f"{(attuale['nome'] or '').strip()} {(attuale['cognome'] or '').strip()}".strip()
+            nuovo_nome_completo = f"{nome} {cognome}".strip()
+
+            cur.execute(
+                _sql(
+                    """
+                    SELECT id FROM giocatori
+                    WHERE id <> %s
+                      AND LOWER(TRIM(nome)) = LOWER(%s)
+                      AND LOWER(TRIM(cognome)) = LOWER(%s)
+                    """
+                ),
+                (giocatore_id, nome, cognome),
+            )
+            duplicato = cur.fetchone()
+            if duplicato:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Esiste già un altro giocatore con questo nome e cognome.",
+                )
+
+            cur.execute(
+                _sql(
+                    """
+                    UPDATE giocatori
+                    SET nome = %s, cognome = %s, note = %s
+                    WHERE id = %s
+                    """
+                ),
+                (nome, cognome, note, giocatore_id),
+            )
+
+            # Aggiorna automaticamente anche il nome nelle partite registrate
+            if vecchio_nome_completo and vecchio_nome_completo != nuovo_nome_completo:
+                cur.execute(
+                    _sql("UPDATE partite SET giocatore_a = %s WHERE giocatore_a = %s"),
+                    (nuovo_nome_completo, vecchio_nome_completo),
+                )
+                cur.execute(
+                    _sql("UPDATE partite SET giocatore_b = %s WHERE giocatore_b = %s"),
+                    (nuovo_nome_completo, vecchio_nome_completo),
+                )
+                cur.execute(
+                    _sql("UPDATE partite SET vincitore = %s WHERE vincitore = %s"),
+                    (nuovo_nome_completo, vecchio_nome_completo),
+                )
+
+            cur.execute(
+                _sql("SELECT id, nome, cognome, note FROM giocatori WHERE id = %s"),
+                (giocatore_id,),
+            )
+            riga = cur.fetchone()
+        conn.commit()
+
+    return _formatta_giocatore(dict(riga))
+
+
 @app.delete("/api/giocatori/{giocatore_id}", status_code=status.HTTP_204_NO_CONTENT)
 def elimina_giocatore(giocatore_id: int):
     with get_connection() as conn:
