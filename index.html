@@ -419,13 +419,43 @@
       border-radius: 12px;
       padding: 1rem;
       text-align: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .live-box.serving {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+      background: #ffffff;
+    }
+
+    .live-player-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-bottom: 0.25rem;
+      flex-wrap: wrap;
     }
 
     .live-player-name {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
+      color: var(--text);
+    }
+
+    .serve-pill {
+      display: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .live-box.serving .serve-pill {
+      display: inline-block;
     }
 
     .live-games-sub {
@@ -487,6 +517,28 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+    }
+
+    .live-status-badge.tiebreak {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .serve-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0;
+    }
+
+    .serve-control select {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.82rem;
+      border-radius: 7px;
     }
 
     .row {
@@ -917,7 +969,7 @@
             <div class="quick-grid">
               <button type="button" class="quick-btn" onclick="apriSezione('nuova-partita')">
                 <strong>🎾 Nuova partita & Segnapunti Live</strong>
-                <span>Tornei ATP, Masters 1000 e Slam, live 15-30-40</span>
+                <span>Battuta, tie-break 6-6, 15-30-40 e tornei ATP/Slam</span>
               </button>
               <button type="button" class="quick-btn" onclick="apriSezione('classifica')">
                 <strong>🏆 Classifica ATP</strong>
@@ -962,13 +1014,13 @@
           <header class="header">
             <div>
               <h1>Nuova partita & Segnapunti Live</h1>
-              <p>Segna i punti 15-30-40 oppure inserisci direttamente i set</p>
+              <p>Scelta prima battuta, tie-break sul 6-6 e avanzamento punti → game → set</p>
             </div>
           </header>
 
           <div class="card">
             <div class="card-header">
-              <h3>Segnapunti live (15 - 30 - 40 → Game → Set)</h3>
+              <h3>Segnapunti live</h3>
               <span id="statoGameBadge" class="live-status-badge">1° Set · Inizio game</span>
             </div>
 
@@ -976,18 +1028,38 @@
 
             <div class="live-status-bar">
               <div id="riepilogoSetVinti">Set vinti: 0 - 0</div>
+              <label class="serve-control">
+                <span>1ª battuta match:</span>
+                <select id="selectPrimaBattuta" onchange="impostaPrimaBattutaMatch(this.value)">
+                  <option value="A">Giocatore A</option>
+                  <option value="B">Giocatore B</option>
+                </select>
+              </label>
+              <label class="serve-control">
+                <span>Battuta:</span>
+                <select id="selectBattitore" onchange="impostaBattitoreManuale(this.value)">
+                  <option value="A">Giocatore A</option>
+                  <option value="B">Giocatore B</option>
+                </select>
+              </label>
               <div id="ultimoEventoLive" class="card-sub">Pronto a segnare</div>
             </div>
 
             <div class="live-grid">
-              <div class="live-box">
-                <div class="live-player-name" id="nomeLiveA">Giocatore A</div>
+              <div class="live-box serving" id="boxLiveA">
+                <div class="live-player-header">
+                  <span class="live-player-name" id="nomeLiveA">Giocatore A</span>
+                  <span class="serve-pill">🎾 Al servizio</span>
+                </div>
                 <div class="live-games-sub" id="gameLiveA">Game nel 1° set: 0</div>
                 <div class="live-score" id="puntiLiveA">0</div>
                 <button type="button" id="btnPuntoA" class="btn-point" onclick="segnaPunto('A')">+ Punto Giocatore A</button>
               </div>
-              <div class="live-box">
-                <div class="live-player-name" id="nomeLiveB">Giocatore B</div>
+              <div class="live-box" id="boxLiveB">
+                <div class="live-player-header">
+                  <span class="live-player-name" id="nomeLiveB">Giocatore B</span>
+                  <span class="serve-pill">🎾 Al servizio</span>
+                </div>
                 <div class="live-games-sub" id="gameLiveB">Game nel 1° set: 0</div>
                 <div class="live-score" id="puntiLiveB">0</div>
                 <button type="button" id="btnPuntoB" class="btn-point" onclick="segnaPunto('B')">+ Punto Giocatore B</button>
@@ -995,6 +1067,7 @@
             </div>
 
             <div class="actions-form">
+              <button type="button" class="btn-secondary" onclick="cambiaBattuta()">Cambia battuta</button>
               <button type="button" class="btn-secondary" onclick="annullaUltimoPunto()">Annulla ultimo punto</button>
               <button type="button" class="btn-secondary" onclick="azzeraMatchLive()">Nuovo match live / Azzera</button>
             </div>
@@ -1277,6 +1350,10 @@
     const liveSetsStrip = document.getElementById("liveSetsStrip");
     const riepilogoSetVinti = document.getElementById("riepilogoSetVinti");
     const ultimoEventoLive = document.getElementById("ultimoEventoLive");
+    const selectPrimaBattuta = document.getElementById("selectPrimaBattuta");
+    const selectBattitore = document.getElementById("selectBattitore");
+    const boxLiveA = document.getElementById("boxLiveA");
+    const boxLiveB = document.getElementById("boxLiveB");
     const gameLiveAEl = document.getElementById("gameLiveA");
     const gameLiveBEl = document.getElementById("gameLiveB");
     const puntiLiveAEl = document.getElementById("puntiLiveA");
@@ -1339,7 +1416,12 @@
 
     const SCALA_PUNTI = ["0", "15", "30", "40"];
 
-    function creaStatoMatchLive() {
+    function altroGiocatore(giocatore) {
+      return giocatore === "A" ? "B" : "A";
+    }
+
+    function creaStatoMatchLive(primaBattuta = "A") {
+      const battutaIniziale = primaBattuta === "B" ? "B" : "A";
       return {
         setCorrente: 1,
         gameA: [0, 0, 0],
@@ -1349,6 +1431,12 @@
         setCompletati: [false, false, false],
         matchFinito: false,
         vincitoreMatch: null,
+        primaBattutaMatch: battutaIniziale,
+        battitoreCorrente: battutaIniziale,
+        tieBreakAttivo: false,
+        tieBreakIniziatoDa: battutaIniziale,
+        tbPuntiA: 0,
+        tbPuntiB: 0,
         stepA: 0,
         stepB: 0,
         vantaggio: null,
@@ -1356,9 +1444,79 @@
       };
     }
 
-    let liveState = creaStatoMatchLive();
+    let liveState = creaStatoMatchLive("A");
 
     document.getElementById("dataPartita").valueAsDate = new Date();
+
+    function èInizioPartita() {
+      return (
+        !liveState.matchFinito &&
+        liveState.setCorrente === 1 &&
+        liveState.gameA[0] === 0 &&
+        liveState.gameB[0] === 0 &&
+        liveState.stepA === 0 &&
+        liveState.stepB === 0 &&
+        !liveState.tieBreakAttivo &&
+        liveState.cronologia.length === 0
+      );
+    }
+
+    function aggiornaEtichetteBattitore() {
+      const nomeA = selectA.value || "Giocatore A";
+      const nomeB = selectB.value || "Giocatore B";
+
+      selectPrimaBattuta.innerHTML = `
+        <option value="A">${escapaHtml(nomeA)}</option>
+        <option value="B">${escapaHtml(nomeB)}</option>
+      `;
+      selectPrimaBattuta.value = liveState.primaBattutaMatch === "B" ? "B" : "A";
+
+      selectBattitore.innerHTML = `
+        <option value="A">${escapaHtml(nomeA)}</option>
+        <option value="B">${escapaHtml(nomeB)}</option>
+      `;
+      selectBattitore.value = liveState.battitoreCorrente === "B" ? "B" : "A";
+    }
+
+    function impostaPrimaBattutaMatch(giocatore) {
+      if (giocatore !== "A" && giocatore !== "B") return;
+      liveState.primaBattutaMatch = giocatore;
+      if (èInizioPartita()) {
+        liveState.battitoreCorrente = giocatore;
+        const nomeScelto = giocatore === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
+        ultimoEventoLive.textContent = `1ª battuta assegnata a ${nomeScelto}`;
+      }
+      renderSegnapuntiLive();
+    }
+
+    function impostaBattitoreManuale(giocatore) {
+      if (giocatore !== "A" && giocatore !== "B") return;
+      liveState.battitoreCorrente = giocatore;
+      if (èInizioPartita()) {
+        liveState.primaBattutaMatch = giocatore;
+      }
+      if (liveState.tieBreakAttivo && liveState.tbPuntiA === 0 && liveState.tbPuntiB === 0) {
+        liveState.tieBreakIniziatoDa = giocatore;
+      }
+      renderSegnapuntiLive();
+    }
+
+    function cambiaBattuta() {
+      if (liveState.matchFinito) return;
+      const nuovoBattitore = altroGiocatore(liveState.battitoreCorrente);
+      if (èInizioPartita()) {
+        impostaPrimaBattutaMatch(nuovoBattitore);
+      } else {
+        impostaBattitoreManuale(nuovoBattitore);
+      }
+    }
+
+    function calcolaBattitoreTieBreak(iniziatore, puntiTotali) {
+      // Nel tie-break: 1° punto all'iniziatore, poi alternanza ogni 2 punti (1-2, 3-4, 5-6...)
+      if (puntiTotali <= 0) return iniziatore;
+      const blocchiDue = Math.floor((puntiTotali + 1) / 2);
+      return blocchiDue % 2 === 1 ? iniziatore : altroGiocatore(iniziatore);
+    }
 
     function sincronizzaFormConStatoLive() {
       const maxSet = parseInt(selectMaxSet.value, 10);
@@ -1388,34 +1546,47 @@
 
       const nomeA = selectA.value || "Giocatore A";
       const nomeB = selectB.value || "Giocatore B";
+      const nomeBattitore = liveState.battitoreCorrente === "A" ? nomeA : nomeB;
 
       let labelA = SCALA_PUNTI[liveState.stepA];
       let labelB = SCALA_PUNTI[liveState.stepB];
-      let statoPunto = "In gioco";
+      let statoPunto = `Battuta ${nomeBattitore}`;
 
       puntiLiveAEl.classList.remove("adv");
       puntiLiveBEl.classList.remove("adv");
+      statoGameBadge.classList.toggle("tiebreak", liveState.tieBreakAttivo && !liveState.matchFinito);
 
       if (liveState.matchFinito) {
         statoPunto = `Partita chiusa · Vince ${liveState.vincitoreMatch}`;
+      } else if (liveState.tieBreakAttivo) {
+        labelA = String(liveState.tbPuntiA);
+        labelB = String(liveState.tbPuntiB);
+        statoPunto = `TIE-BREAK · Battuta ${nomeBattitore}`;
       } else if (liveState.vantaggio === "A") {
         labelA = "AD";
         labelB = "40";
-        statoPunto = `Vantaggio ${nomeA}`;
+        statoPunto = `Vantaggio ${nomeA} · Battuta ${nomeBattitore}`;
         puntiLiveAEl.classList.add("adv");
       } else if (liveState.vantaggio === "B") {
         labelA = "40";
         labelB = "AD";
-        statoPunto = `Vantaggio ${nomeB}`;
+        statoPunto = `Vantaggio ${nomeB} · Battuta ${nomeBattitore}`;
         puntiLiveBEl.classList.add("adv");
       } else if (liveState.stepA === 3 && liveState.stepB === 3) {
-        statoPunto = "Parità (40 - 40)";
+        statoPunto = `Parità (40 - 40) · Battuta ${nomeBattitore}`;
       } else if (liveState.stepA === 0 && liveState.stepB === 0) {
-        statoPunto = "Inizio game";
+        statoPunto = `Inizio game · Battuta ${nomeBattitore}`;
       }
 
       puntiLiveAEl.textContent = labelA;
       puntiLiveBEl.textContent = labelB;
+
+      boxLiveA.classList.toggle("serving", !liveState.matchFinito && liveState.battitoreCorrente === "A");
+      boxLiveB.classList.toggle("serving", !liveState.matchFinito && liveState.battitoreCorrente === "B");
+      selectPrimaBattuta.value = liveState.primaBattutaMatch;
+      selectPrimaBattuta.disabled = !èInizioPartita();
+      selectBattitore.value = liveState.battitoreCorrente;
+      selectBattitore.disabled = liveState.matchFinito;
 
       const gA = liveState.gameA[idxCorrente] ?? 0;
       const gB = liveState.gameB[idxCorrente] ?? 0;
@@ -1441,7 +1612,8 @@
         else if (isCurrent) cls += " active-set";
 
         const punteggioChip = (isDone || isCurrent || valA > 0 || valB > 0) ? `${valA}-${valB}` : "—";
-        chips.push(`<span class="${cls}">${i}° Set: ${punteggioChip}</span>`);
+        const tbTag = isCurrent && liveState.tieBreakAttivo ? " (TB)" : "";
+        chips.push(`<span class="${cls}">${i}° Set: ${punteggioChip}${tbTag}</span>`);
       }
       liveSetsStrip.innerHTML = chips.join("");
 
@@ -1449,56 +1621,91 @@
       btnPuntoB.disabled = liveState.matchFinito;
     }
 
-    function verificaSetEChiusuraMatch() {
+    function chiudiSetCorrente(vincitoreSet, punteggioFinaleA, punteggioFinaleB) {
       const maxSet = parseInt(selectMaxSet.value, 10);
       const idx = liveState.setCorrente - 1;
-      const gA = liveState.gameA[idx];
-      const gB = liveState.gameB[idx];
       const nomeA = selectA.value || "Giocatore A";
       const nomeB = selectB.value || "Giocatore B";
+      const nomeVincitoreSet = vincitoreSet === "A" ? nomeA : nomeB;
 
-      const setVintoDaA = gA >= 6 && (gA - gB) >= 2;
-      const setVintoDaB = gB >= 6 && (gB - gA) >= 2;
-
-      if (!setVintoDaA && !setVintoDaB) {
-        return;
-      }
-
+      liveState.gameA[idx] = punteggioFinaleA;
+      liveState.gameB[idx] = punteggioFinaleB;
       liveState.setCompletati[idx] = true;
-      if (setVintoDaA) {
+      liveState.tieBreakAttivo = false;
+      liveState.tbPuntiA = 0;
+      liveState.tbPuntiB = 0;
+      liveState.stepA = 0;
+      liveState.stepB = 0;
+      liveState.vantaggio = null;
+
+      if (vincitoreSet === "A") {
         liveState.setVintiA += 1;
       } else {
         liveState.setVintiB += 1;
       }
 
-      const vincitoreSet = setVintoDaA ? nomeA : nomeB;
-      const setDaVincerePerMatch = maxSet === 1 ? 1 : 2;
+      sincronizzaFormConStatoLive();
 
+      const setDaVincerePerMatch = maxSet === 1 ? 1 : 2;
       if (liveState.setVintiA >= setDaVincerePerMatch) {
         liveState.matchFinito = true;
         liveState.vincitoreMatch = nomeA;
-        ultimoEventoLive.textContent = `${liveState.setCorrente}° set a ${vincitoreSet} (${gA}-${gB}) · Match vinto da ${nomeA}`;
+        ultimoEventoLive.textContent = `${liveState.setCorrente}° set a ${nomeVincitoreSet} (${punteggioFinaleA}-${punteggioFinaleB}) · Match vinto da ${nomeA}`;
         return;
       }
 
       if (liveState.setVintiB >= setDaVincerePerMatch) {
         liveState.matchFinito = true;
         liveState.vincitoreMatch = nomeB;
-        ultimoEventoLive.textContent = `${liveState.setCorrente}° set a ${vincitoreSet} (${gA}-${gB}) · Match vinto da ${nomeB}`;
+        ultimoEventoLive.textContent = `${liveState.setCorrente}° set a ${nomeVincitoreSet} (${punteggioFinaleA}-${punteggioFinaleB}) · Match vinto da ${nomeB}`;
         return;
       }
 
       if (liveState.setCorrente < (maxSet === 1 ? 1 : 3)) {
         liveState.setCorrente += 1;
-        ultimoEventoLive.textContent = `${liveState.setCorrente - 1}° set a ${vincitoreSet} (${gA}-${gB}) · Si passa al ${liveState.setCorrente}° set`;
+        liveState.battitoreCorrente = altroGiocatore(liveState.battitoreCorrente);
+        ultimoEventoLive.textContent = `${liveState.setCorrente - 1}° set a ${nomeVincitoreSet} (${punteggioFinaleA}-${punteggioFinaleB}) · ${liveState.setCorrente}° set`;
       } else {
         liveState.matchFinito = true;
         liveState.vincitoreMatch = liveState.setVintiA > liveState.setVintiB ? nomeA : nomeB;
-        ultimoEventoLive.textContent = `Ultimo set a ${vincitoreSet} (${gA}-${gB}) · Match chiuso`;
+        ultimoEventoLive.textContent = `Ultimo set a ${nomeVincitoreSet} (${punteggioFinaleA}-${punteggioFinaleB}) · Match chiuso`;
       }
     }
 
-    function assegnaGameLive(giocatore) {
+    function verificaAvanzamentoSetNormale() {
+      const idx = liveState.setCorrente - 1;
+      const gA = liveState.gameA[idx];
+      const gB = liveState.gameB[idx];
+      const nomeA = selectA.value || "Giocatore A";
+      const nomeB = selectB.value || "Giocatore B";
+
+      if (gA >= 6 && (gA - gB) >= 2) {
+        chiudiSetCorrente("A", gA, gB);
+        return true;
+      }
+      if (gB >= 6 && (gB - gA) >= 2) {
+        chiudiSetCorrente("B", gA, gB);
+        return true;
+      }
+
+      if (gA === 6 && gB === 6) {
+        liveState.tieBreakAttivo = true;
+        liveState.tieBreakIniziatoDa = altroGiocatore(liveState.battitoreCorrente);
+        liveState.battitoreCorrente = liveState.tieBreakIniziatoDa;
+        liveState.tbPuntiA = 0;
+        liveState.tbPuntiB = 0;
+        liveState.stepA = 0;
+        liveState.stepB = 0;
+        liveState.vantaggio = null;
+        const nomeServeTb = liveState.battitoreCorrente === "A" ? nomeA : nomeB;
+        ultimoEventoLive.textContent = `6-6! Inizia il Tie-Break · Batte ${nomeServeTb}`;
+        return true;
+      }
+
+      return false;
+    }
+
+    function assegnaGameNormaleLive(giocatore) {
       const idx = liveState.setCorrente - 1;
       if (giocatore === "A") {
         liveState.gameA[idx] += 1;
@@ -1507,10 +1714,41 @@
       }
 
       const nomeVincitore = giocatore === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
-      ultimoEventoLive.textContent = `Game a ${nomeVincitore} (${liveState.setCorrente}° set: ${liveState.gameA[idx]}-${liveState.gameB[idx]})`;
+      liveState.battitoreCorrente = altroGiocatore(giocatore);
+      const nomeProssimoBattitore = liveState.battitoreCorrente === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
 
-      verificaSetEChiusuraMatch();
+      ultimoEventoLive.textContent = `Game a ${nomeVincitore} (${liveState.gameA[idx]}-${liveState.gameB[idx]}) · Batte ${nomeProssimoBattitore}`;
+
+      verificaAvanzamentoSetNormale();
       sincronizzaFormConStatoLive();
+    }
+
+    function gestisciPuntoTieBreak(giocatore) {
+      if (giocatore === "A") {
+        liveState.tbPuntiA += 1;
+      } else {
+        liveState.tbPuntiB += 1;
+      }
+
+      const pA = liveState.tbPuntiA;
+      const pB = liveState.tbPuntiB;
+      const idx = liveState.setCorrente - 1;
+      const nomeA = selectA.value || "Giocatore A";
+      const nomeB = selectB.value || "Giocatore B";
+
+      if (pA >= 7 && (pA - pB) >= 2) {
+        chiudiSetCorrente("A", 7, 6);
+        return;
+      }
+      if (pB >= 7 && (pB - pA) >= 2) {
+        chiudiSetCorrente("B", 6, 7);
+        return;
+      }
+
+      const puntiTotaliTb = pA + pB;
+      liveState.battitoreCorrente = calcolaBattitoreTieBreak(liveState.tieBreakIniziatoDa, puntiTotaliTb);
+      const nomeServe = liveState.battitoreCorrente === "A" ? nomeA : nomeB;
+      ultimoEventoLive.textContent = `Tie-break ${pA}-${pB} (${liveState.setCorrente}° set ${liveState.gameA[idx]}-${liveState.gameB[idx]}) · Batte ${nomeServe}`;
     }
 
     function segnaPunto(giocatore) {
@@ -1535,6 +1773,12 @@
         setCompletati: [...liveState.setCompletati],
         matchFinito: liveState.matchFinito,
         vincitoreMatch: liveState.vincitoreMatch,
+        primaBattutaMatch: liveState.primaBattutaMatch,
+        battitoreCorrente: liveState.battitoreCorrente,
+        tieBreakAttivo: liveState.tieBreakAttivo,
+        tieBreakIniziatoDa: liveState.tieBreakIniziatoDa,
+        tbPuntiA: liveState.tbPuntiA,
+        tbPuntiB: liveState.tbPuntiB,
         stepA: liveState.stepA,
         stepB: liveState.stepB,
         vantaggio: liveState.vantaggio,
@@ -1542,7 +1786,13 @@
         valoriSetAttuali
       });
 
-      const avversario = giocatore === "A" ? "B" : "A";
+      if (liveState.tieBreakAttivo) {
+        gestisciPuntoTieBreak(giocatore);
+        renderSegnapuntiLive();
+        return;
+      }
+
+      const avversario = altroGiocatore(giocatore);
       const stepGiocatore = giocatore === "A" ? liveState.stepA : liveState.stepB;
       const stepAvversario = giocatore === "A" ? liveState.stepB : liveState.stepA;
 
@@ -1550,7 +1800,7 @@
         liveState.stepA = 0;
         liveState.stepB = 0;
         liveState.vantaggio = null;
-        assegnaGameLive(giocatore);
+        assegnaGameNormaleLive(giocatore);
         renderSegnapuntiLive();
         return;
       }
@@ -1571,7 +1821,7 @@
         liveState.stepA = 0;
         liveState.stepB = 0;
         liveState.vantaggio = null;
-        assegnaGameLive(giocatore);
+        assegnaGameNormaleLive(giocatore);
         renderSegnapuntiLive();
         return;
       }
@@ -1597,6 +1847,12 @@
       liveState.setCompletati = [...prec.setCompletati];
       liveState.matchFinito = prec.matchFinito;
       liveState.vincitoreMatch = prec.vincitoreMatch;
+      liveState.primaBattutaMatch = prec.primaBattutaMatch;
+      liveState.battitoreCorrente = prec.battitoreCorrente;
+      liveState.tieBreakAttivo = prec.tieBreakAttivo;
+      liveState.tieBreakIniziatoDa = prec.tieBreakIniziatoDa;
+      liveState.tbPuntiA = prec.tbPuntiA;
+      liveState.tbPuntiB = prec.tbPuntiB;
       liveState.stepA = prec.stepA;
       liveState.stepB = prec.stepB;
       liveState.vantaggio = prec.vantaggio;
@@ -1618,8 +1874,10 @@
     }
 
     function azzeraMatchLive() {
-      liveState = creaStatoMatchLive();
-      ultimoEventoLive.textContent = "Pronto a segnare";
+      const primaBattutaScelta = selectPrimaBattuta.value === "B" ? "B" : "A";
+      liveState = creaStatoMatchLive(primaBattutaScelta);
+      const nomeBattitore = primaBattutaScelta === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
+      ultimoEventoLive.textContent = `Pronto · 1ª battuta a ${nomeBattitore}`;
       ["set1A", "set1B", "set2A", "set2B", "set3A", "set3B"].forEach(id => {
         const el = document.getElementById(id);
         if (el && !el.disabled) el.value = "";
@@ -1738,6 +1996,7 @@
       document.getElementById("nomeCardB").textContent = nomeB;
       document.getElementById("nomeLiveA").textContent = nomeA;
       document.getElementById("nomeLiveB").textContent = nomeB;
+      aggiornaEtichetteBattitore();
       renderSegnapuntiLive();
     }
 
