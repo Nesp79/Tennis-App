@@ -1014,7 +1014,7 @@
           <header class="header">
             <div>
               <h1>Nuova partita & Segnapunti Live</h1>
-              <p>Scelta prima battuta, tie-break sul 6-6 e avanzamento punti → game → set</p>
+              <p>Scelta prima battuta, tie-break (1, 2, 2, 2...) e avanzamento punti → game → set</p>
             </div>
           </header>
 
@@ -1512,10 +1512,14 @@
     }
 
     function calcolaBattitoreTieBreak(iniziatore, puntiTotali) {
-      // Nel tie-break: 1° punto all'iniziatore, poi alternanza ogni 2 punti (1-2, 3-4, 5-6...)
-      if (puntiTotali <= 0) return iniziatore;
-      const blocchiDue = Math.floor((puntiTotali + 1) / 2);
-      return blocchiDue % 2 === 1 ? iniziatore : altroGiocatore(iniziatore);
+      // Sequenza 1, 2, 2, 2, 2...:
+      // - puntiTotali 0 o 1 -> iniziatore (1ª battuta)
+      // - puntiTotali 2 o 3 -> avversario (2 battute)
+      // - puntiTotali 4 o 5 -> iniziatore (2 battute)
+      // - puntiTotali 6 o 7 -> avversario (2 battute)
+      if (puntiTotali <= 1) return iniziatore;
+      const turnoCoppia = Math.floor((puntiTotali - 2) / 2);
+      return turnoCoppia % 2 === 0 ? altroGiocatore(iniziatore) : iniziatore;
     }
 
     function sincronizzaFormConStatoLive() {
@@ -1691,7 +1695,7 @@
       if (gA === 6 && gB === 6) {
         liveState.tieBreakAttivo = true;
         liveState.tieBreakIniziatoDa = altroGiocatore(liveState.battitoreCorrente);
-        liveState.battitoreCorrente = liveState.tieBreakIniziatoDa;
+        liveState.battitoreCorrente = calcolaBattitoreTieBreak(liveState.tieBreakIniziatoDa, 0);
         liveState.tbPuntiA = 0;
         liveState.tbPuntiB = 0;
         liveState.stepA = 0;
