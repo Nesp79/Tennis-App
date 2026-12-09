@@ -1495,8 +1495,11 @@
       if (èInizioPartita()) {
         liveState.primaBattutaMatch = giocatore;
       }
-      if (liveState.tieBreakAttivo && liveState.tbPuntiA === 0 && liveState.tbPuntiB === 0) {
-        liveState.tieBreakIniziatoDa = giocatore;
+      if (liveState.tieBreakAttivo) {
+        const puntiGiocati = liveState.tbPuntiA + liveState.tbPuntiB;
+        if (puntiGiocati === 0) {
+          liveState.tieBreakIniziatoDa = giocatore;
+        }
       }
       renderSegnapuntiLive();
     }
@@ -1511,15 +1514,26 @@
       }
     }
 
-    function calcolaBattitoreTieBreak(iniziatore, puntiTotali) {
-      // Sequenza 1, 2, 2, 2, 2...:
-      // - puntiTotali 0 o 1 -> iniziatore (1ª battuta)
-      // - puntiTotali 2 o 3 -> avversario (2 battute)
-      // - puntiTotali 4 o 5 -> iniziatore (2 battute)
-      // - puntiTotali 6 o 7 -> avversario (2 battute)
-      if (puntiTotali <= 1) return iniziatore;
-      const turnoCoppia = Math.floor((puntiTotali - 2) / 2);
-      return turnoCoppia % 2 === 0 ? altroGiocatore(iniziatore) : iniziatore;
+    function calcolaBattitoreTieBreak(iniziatore, puntiTotaliGiocati) {
+      // Regola richiesta: 1, 2, 2, 2, 2...
+      // - puntiTotaliGiocati === 0 -> iniziatore fa 1 sola battuta (1° punto del TB)
+      // - puntiTotaliGiocati === 1 o 2 -> altro giocatore fa 2 battute (2° e 3° punto)
+      // - puntiTotaliGiocati === 3 o 4 -> iniziatore fa 2 battute (4° e 5° punto)
+      // - puntiTotaliGiocati === 5 o 6 -> altro giocatore fa 2 battute (6° e 7° punto)
+      if (puntiTotaliGiocati <= 0) return iniziatore;
+      const indiceDopoPrima = puntiTotaliGiocati - 1;
+      const bloccoDue = Math.floor(indiceDopoPrima / 2);
+      return bloccoDue % 2 === 0 ? altroGiocatore(iniziatore) : iniziatore;
+    }
+
+    function descriviBattutaTieBreak(iniziatore, puntiTotaliGiocati) {
+      const battitore = calcolaBattitoreTieBreak(iniziatore, puntiTotaliGiocati);
+      const nomeBattitore = battitore === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
+      if (puntiTotaliGiocati === 0) {
+        return `${nomeBattitore} (1 battuta iniziale)`;
+      }
+      const posizioneNelTurno = ((puntiTotaliGiocati - 1) % 2) + 1;
+      return `${nomeBattitore} (${posizioneNelTurno}ª di 2 battute)`;
     }
 
     function sincronizzaFormConStatoLive() {
@@ -1565,7 +1579,8 @@
       } else if (liveState.tieBreakAttivo) {
         labelA = String(liveState.tbPuntiA);
         labelB = String(liveState.tbPuntiB);
-        statoPunto = `TIE-BREAK · Battuta ${nomeBattitore}`;
+        const puntiTb = liveState.tbPuntiA + liveState.tbPuntiB;
+        statoPunto = `TIE-BREAK · ${descriviBattutaTieBreak(liveState.tieBreakIniziatoDa, puntiTb)}`;
       } else if (liveState.vantaggio === "A") {
         labelA = "AD";
         labelB = "40";
@@ -1680,8 +1695,6 @@
       const idx = liveState.setCorrente - 1;
       const gA = liveState.gameA[idx];
       const gB = liveState.gameB[idx];
-      const nomeA = selectA.value || "Giocatore A";
-      const nomeB = selectB.value || "Giocatore B";
 
       if (gA >= 6 && (gA - gB) >= 2) {
         chiudiSetCorrente("A", gA, gB);
@@ -1693,16 +1706,17 @@
       }
 
       if (gA === 6 && gB === 6) {
+        // Dopo il 12° game (6-6), chi riceverebbe il game successivo inizia il tie-break con 1 battuta
+        const iniziatoreTb = liveState.battitoreCorrente;
         liveState.tieBreakAttivo = true;
-        liveState.tieBreakIniziatoDa = altroGiocatore(liveState.battitoreCorrente);
-        liveState.battitoreCorrente = calcolaBattitoreTieBreak(liveState.tieBreakIniziatoDa, 0);
+        liveState.tieBreakIniziatoDa = iniziatoreTb;
         liveState.tbPuntiA = 0;
         liveState.tbPuntiB = 0;
         liveState.stepA = 0;
         liveState.stepB = 0;
         liveState.vantaggio = null;
-        const nomeServeTb = liveState.battitoreCorrente === "A" ? nomeA : nomeB;
-        ultimoEventoLive.textContent = `6-6! Inizia il Tie-Break · Batte ${nomeServeTb}`;
+        liveState.battitoreCorrente = calcolaBattitoreTieBreak(iniziatoreTb, 0);
+        ultimoEventoLive.textContent = `6-6! Tie-break · ${descriviBattutaTieBreak(iniziatoreTb, 0)}`;
         return true;
       }
 
@@ -1737,8 +1751,6 @@
       const pA = liveState.tbPuntiA;
       const pB = liveState.tbPuntiB;
       const idx = liveState.setCorrente - 1;
-      const nomeA = selectA.value || "Giocatore A";
-      const nomeB = selectB.value || "Giocatore B";
 
       if (pA >= 7 && (pA - pB) >= 2) {
         chiudiSetCorrente("A", 7, 6);
@@ -1751,8 +1763,7 @@
 
       const puntiTotaliTb = pA + pB;
       liveState.battitoreCorrente = calcolaBattitoreTieBreak(liveState.tieBreakIniziatoDa, puntiTotaliTb);
-      const nomeServe = liveState.battitoreCorrente === "A" ? nomeA : nomeB;
-      ultimoEventoLive.textContent = `Tie-break ${pA}-${pB} (${liveState.setCorrente}° set ${liveState.gameA[idx]}-${liveState.gameB[idx]}) · Batte ${nomeServe}`;
+      ultimoEventoLive.textContent = `Tie-break ${pA}-${pB} (${liveState.setCorrente}° set ${liveState.gameA[idx]}-${liveState.gameB[idx]}) · ${descriviBattutaTieBreak(liveState.tieBreakIniziatoDa, puntiTotaliTb)}`;
     }
 
     function segnaPunto(giocatore) {
