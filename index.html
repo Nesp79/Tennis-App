@@ -1514,16 +1514,17 @@
       }
     }
 
+    /**
+     * Regola ufficiale ITF 5(b) — Tie-break:
+     * - Punto 0 (1ª battuta del tie-break): batte `iniziatore` (1 sola battuta).
+     * - Punti 1, 2 (2ª e 3ª battuta): batte l'avversario (2 battute).
+     * - Punti 3, 4 (4ª e 5ª battuta): batte `iniziatore` (2 battute).
+     * - Punti 5, 6 (6ª e 7ª battuta): batte l'avversario (2 battute).
+     */
     function calcolaBattitoreTieBreak(iniziatore, puntiTotaliGiocati) {
-      // Regola richiesta: 1, 2, 2, 2, 2...
-      // - puntiTotaliGiocati === 0 -> iniziatore fa 1 sola battuta (1° punto del TB)
-      // - puntiTotaliGiocati === 1 o 2 -> altro giocatore fa 2 battute (2° e 3° punto)
-      // - puntiTotaliGiocati === 3 o 4 -> iniziatore fa 2 battute (4° e 5° punto)
-      // - puntiTotaliGiocati === 5 o 6 -> altro giocatore fa 2 battute (6° e 7° punto)
       if (puntiTotaliGiocati <= 0) return iniziatore;
-      const indiceDopoPrima = puntiTotaliGiocati - 1;
-      const bloccoDue = Math.floor(indiceDopoPrima / 2);
-      return bloccoDue % 2 === 0 ? altroGiocatore(iniziatore) : iniziatore;
+      const turnoCoppia = Math.floor((puntiTotaliGiocati - 1) / 2);
+      return turnoCoppia % 2 === 0 ? altroGiocatore(iniziatore) : iniziatore;
     }
 
     function descriviBattutaTieBreak(iniziatore, puntiTotaliGiocati) {
@@ -1532,8 +1533,8 @@
       if (puntiTotaliGiocati === 0) {
         return `${nomeBattitore} (1 battuta iniziale)`;
       }
-      const posizioneNelTurno = ((puntiTotaliGiocati - 1) % 2) + 1;
-      return `${nomeBattitore} (${posizioneNelTurno}ª di 2 battute)`;
+      const numeroBattutaNelTurno = ((puntiTotaliGiocati - 1) % 2) + 1;
+      return `${nomeBattitore} (${numeroBattutaNelTurno}ª di 2 battute)`;
     }
 
     function sincronizzaFormConStatoLive() {
@@ -1605,7 +1606,7 @@
       selectPrimaBattuta.value = liveState.primaBattutaMatch;
       selectPrimaBattuta.disabled = !èInizioPartita();
       selectBattitore.value = liveState.battitoreCorrente;
-      selectBattitore.disabled = liveState.matchFinito;
+      selectBattitore.disabled = liveState.matchFinito || (liveState.tieBreakAttivo && (liveState.tbPuntiA + liveState.tbPuntiB) > 0);
 
       const gA = liveState.gameA[idxCorrente] ?? 0;
       const gB = liveState.gameB[idxCorrente] ?? 0;
@@ -1646,6 +1647,8 @@
       const nomeA = selectA.value || "Giocatore A";
       const nomeB = selectB.value || "Giocatore B";
       const nomeVincitoreSet = vincitoreSet === "A" ? nomeA : nomeB;
+      const eraTieBreak = liveState.tieBreakAttivo;
+      const iniziatoreTieBreak = liveState.tieBreakIniziatoDa;
 
       liveState.gameA[idx] = punteggioFinaleA;
       liveState.gameB[idx] = punteggioFinaleB;
@@ -1682,7 +1685,10 @@
 
       if (liveState.setCorrente < (maxSet === 1 ? 1 : 3)) {
         liveState.setCorrente += 1;
-        liveState.battitoreCorrente = altroGiocatore(liveState.battitoreCorrente);
+        // Regola ufficiale: se il set è finito al tie-break, chi ha battuto per primo nel tie-break riceve nel 1° game del set successivo
+        if (eraTieBreak) {
+          liveState.battitoreCorrente = altroGiocatore(iniziatoreTieBreak);
+        }
         ultimoEventoLive.textContent = `${liveState.setCorrente - 1}° set a ${nomeVincitoreSet} (${punteggioFinaleA}-${punteggioFinaleB}) · ${liveState.setCorrente}° set`;
       } else {
         liveState.matchFinito = true;
@@ -1706,7 +1712,8 @@
       }
 
       if (gA === 6 && gB === 6) {
-        // Dopo il 12° game (6-6), chi riceverebbe il game successivo inizia il tie-break con 1 battuta
+        // liveState.battitoreCorrente è già stato alternato alla fine del 12° game:
+        // è quindi il giocatore che riceveva nel 12° game, che inizia il tie-break con 1 sola battuta.
         const iniziatoreTb = liveState.battitoreCorrente;
         liveState.tieBreakAttivo = true;
         liveState.tieBreakIniziatoDa = iniziatoreTb;
@@ -1732,7 +1739,8 @@
       }
 
       const nomeVincitore = giocatore === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
-      liveState.battitoreCorrente = altroGiocatore(giocatore);
+      // Il servizio si alterna ad ogni game rispetto a chi stava battendo
+      liveState.battitoreCorrente = altroGiocatore(liveState.battitoreCorrente);
       const nomeProssimoBattitore = liveState.battitoreCorrente === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
 
       ultimoEventoLive.textContent = `Game a ${nomeVincitore} (${liveState.gameA[idx]}-${liveState.gameB[idx]}) · Batte ${nomeProssimoBattitore}`;
