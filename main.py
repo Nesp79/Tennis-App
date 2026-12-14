@@ -1,9 +1,10 @@
 import os
 from contextlib import asynccontextmanager
+from datetime import date
 from typing import Literal, Optional
 
 import psycopg
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
@@ -51,9 +52,28 @@ PUNTI_ATP_PER_CATEGORIA: dict[str, tuple[int, int]] = {
     "Grand Slam — US Open": (2000, 1200),
 }
 
+CREATE_CAMPIONATI_PG = """
+CREATE TABLE IF NOT EXISTS campionati (
+    id SERIAL PRIMARY KEY,
+    nome TEXT NOT NULL,
+    descrizione TEXT,
+    data_creazione TEXT NOT NULL
+);
+"""
+
+CREATE_CAMPIONATI_SQLITE = """
+CREATE TABLE IF NOT EXISTS campionati (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    descrizione TEXT,
+    data_creazione TEXT NOT NULL
+);
+"""
+
 CREATE_PARTITE_PG = """
 CREATE TABLE IF NOT EXISTS partite (
     id SERIAL PRIMARY KEY,
+    campionato_id INTEGER,
     data_partita TEXT NOT NULL,
     giocatore_a TEXT NOT NULL,
     giocatore_b TEXT NOT NULL,
@@ -75,6 +95,7 @@ CREATE TABLE IF NOT EXISTS partite (
 CREATE_PARTITE_SQLITE = """
 CREATE TABLE IF NOT EXISTS partite (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    campionato_id INTEGER,
     data_partita TEXT NOT NULL,
     giocatore_a TEXT NOT NULL,
     giocatore_b TEXT NOT NULL,
@@ -143,8 +164,12 @@ def init_db():
     with get_connection() as conn:
         with conn.cursor() as cur:
             if _usa_postgres():
+                cur.execute(CREATE_CAMPIONATI_PG)
                 cur.execute(CREATE_PARTITE_PG)
                 cur.execute(CREATE_GIOCATORI_PG)
+                cur.execute(
+                    "ALTER TABLE partite ADD COLUMN IF NOT EXISTS campionato_id INTEGER"
+                )
                 cur.execute(
                     "ALTER TABLE partite ADD COLUMN IF NOT EXISTS categoria_atp TEXT NOT NULL DEFAULT 'ATP 250'"
                 )
@@ -154,14 +179,16 @@ def init_db():
                 cur.execute(
                     "ALTER TABLE partite ADD COLUMN IF NOT EXISTS max_set INTEGER NOT NULL DEFAULT 3"
                 )
-                # Rimuove eventuali vecchi vincoli NOT NULL dai set (necessario per partite a 1 set secco)
                 for col in ("set1_a", "set1_b", "set2_a", "set2_b", "set3_a", "set3_b"):
                     cur.execute(f"ALTER TABLE partite ALTER COLUMN {col} DROP NOT NULL")
             else:
+                cur.execute(CREATE_CAMPIONATI_SQLITE)
                 cur.execute(CREATE_PARTITE_SQLITE)
                 cur.execute(CREATE_GIOCATORI_SQLITE)
                 cur.execute("PRAGMA table_info(partite)")
                 colonne = [r["name"] for r in cur.fetchall()]
+                if "campionato_id" not in colonne:
+                    cur.execute("ALTER TABLE partite ADD COLUMN campionato_id INTEGER")
                 if "categoria_atp" not in colonne:
                     cur.execute(
                         "ALTER TABLE partite ADD COLUMN categoria_atp TEXT NOT NULL DEFAULT 'ATP 250'"
@@ -174,6 +201,36 @@ def init_db():
                     cur.execute(
                         "ALTER TABLE partite ADD COLUMN max_set INTEGER NOT NULL DEFAULT 3"
                     )
+
+            # Crea un campionato predefinito se la tabella è vuota
+            cur.execute("SELECT id FROM campionati ORDER BY id ASC LIMIT 1")
+            primo_campionato = cur.fetchone()
+            if not primo_campionato:
+                oggi = date.today().isoformat()
+                if _usa_postgres():
+                    cur.execute(
+                        """
+                        INSERT INTO campionati (nome, descrizione, data_creazione)
+                        VALUES (%s, %s, %s)
+                        RETURNING id
+                        """,
+                        ("Campionato Generale", "Classifica principale", oggi),
+                    )
+                    default_id = cur.fetchone()["id"]
+                else:
+                    cur.execute(
+                        "INSERT INTO campionati (nome, descrizione, data_creazione) VALUES (?, ?, ?)",
+                        ("Campionato Generale", "Classifica principale", oggi),
+                    )
+                    default_id = cur.lastrowid
+            else:
+                default_id = primo_campionato["id"]
+
+            # Associa eventuali partite storiche senza campionato al primo campionato disponibile
+            cur.execute(
+                _sql("UPDATE partite SET campionato_id = %s WHERE campionato_id IS NULL"),
+                (default_id,),
+            )
         conn.commit()
 
 
@@ -193,6 +250,193 @@ app.add_middleware(
 )
 
 
+# -------------------------
+# CAMPIONATI
+# -------------------------
+class CampionatoCreate(BaseModel):
+    nome: str = Field(..., min_length=1, max_length=100)
+    descrizione: Optional[str] = Field(default=None, max_length=300)
+
+
+class CampionatoOut(BaseModel):
+    id: int
+    nome: str
+    descrizione: Optional[str] = None
+    data_creazione: str
+    numero_partite: int = 0
+
+
+def _formatta_campionato(row: dict) -> dict:
+    return {
+        "id": row["id"],
+        "nome": (row["nome"] or "").strip(),
+        "descrizione": (row["descrizione"] or "").strip() or None,
+        "data_creazione": row["data_creazione"],
+        "numero_partite": int(row.get("numero_partite") or 0),
+    }
+
+
+@app.get("/api/campionati", response_model=list[CampionatoOut])
+def lista_campionati():
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT c.id, c.nome, c.descrizione, c.data_creazione,
+                       COUNT(p.id) AS numero_partite
+                FROM campionati c
+                LEFT JOIN partite p ON p.campionato_id = c.id
+                GROUP BY c.id, c.nome, c.descrizione, c.data_creazione
+                ORDER BY c.id ASC
+                """
+            )
+            righe = cur.fetchall()
+    return [_formatta_campionato(dict(r)) for r in righe]
+
+
+@app.post("/api/campionati", response_model=CampionatoOut, status_code=status.HTTP_201_CREATED)
+def crea_campionato(campionato: CampionatoCreate):
+    nome = campionato.nome.strip()
+    descrizione = (
+        campionato.descrizione.strip()
+        if campionato.descrizione and campionato.descrizione.strip()
+        else None
+    )
+    if not nome:
+        raise HTTPException(status_code=400, detail="Il nome del campionato è obbligatorio.")
+
+    oggi = date.today().isoformat()
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                _sql("SELECT id FROM campionati WHERE LOWER(TRIM(nome)) = LOWER(%s)"),
+                (nome,),
+            )
+            if cur.fetchone():
+                raise HTTPException(
+                    status_code=400,
+                    detail="Esiste già un campionato con questo nome.",
+                )
+
+            if _usa_postgres():
+                cur.execute(
+                    """
+                    INSERT INTO campionati (nome, descrizione, data_creazione)
+                    VALUES (%s, %s, %s)
+                    RETURNING id, nome, descrizione, data_creazione
+                    """,
+                    (nome, descrizione, oggi),
+                )
+                riga = dict(cur.fetchone())
+            else:
+                cur.execute(
+                    "INSERT INTO campionati (nome, descrizione, data_creazione) VALUES (?, ?, ?)",
+                    (nome, descrizione, oggi),
+                )
+                nuovo_id = cur.lastrowid
+                cur.execute(
+                    "SELECT id, nome, descrizione, data_creazione FROM campionati WHERE id = ?",
+                    (nuovo_id,),
+                )
+                riga = dict(cur.fetchone())
+        conn.commit()
+
+    riga["numero_partite"] = 0
+    return _formatta_campionato(riga)
+
+
+@app.put("/api/campionati/{campionato_id}", response_model=CampionatoOut)
+def aggiorna_campionato(campionato_id: int, campionato: CampionatoCreate):
+    nome = campionato.nome.strip()
+    descrizione = (
+        campionato.descrizione.strip()
+        if campionato.descrizione and campionato.descrizione.strip()
+        else None
+    )
+    if not nome:
+        raise HTTPException(status_code=400, detail="Il nome del campionato è obbligatorio.")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                _sql("SELECT id FROM campionati WHERE id = %s"),
+                (campionato_id,),
+            )
+            if not cur.fetchone():
+                raise HTTPException(status_code=404, detail="Campionato non trovato.")
+
+            cur.execute(
+                _sql(
+                    "SELECT id FROM campionati WHERE id <> %s AND LOWER(TRIM(nome)) = LOWER(%s)"
+                ),
+                (campionato_id, nome),
+            )
+            if cur.fetchone():
+                raise HTTPException(
+                    status_code=400,
+                    detail="Esiste già un altro campionato con questo nome.",
+                )
+
+            cur.execute(
+                _sql(
+                    """
+                    UPDATE campionati
+                    SET nome = %s, descrizione = %s
+                    WHERE id = %s
+                    """
+                ),
+                (nome, descrizione, campionato_id),
+            )
+            cur.execute(
+                _sql(
+                    """
+                    SELECT c.id, c.nome, c.descrizione, c.data_creazione,
+                           COUNT(p.id) AS numero_partite
+                    FROM campionati c
+                    LEFT JOIN partite p ON p.campionato_id = c.id
+                    WHERE c.id = %s
+                    GROUP BY c.id, c.nome, c.descrizione, c.data_creazione
+                    """
+                ),
+                (campionato_id,),
+            )
+            riga = dict(cur.fetchone())
+        conn.commit()
+
+    return _formatta_campionato(riga)
+
+
+@app.delete("/api/campionati/{campionato_id}", status_code=status.HTTP_204_NO_CONTENT)
+def elimina_campionato(campionato_id: int):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) AS tot FROM campionati")
+            totale = int(cur.fetchone()["tot"])
+            if totale <= 1:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Deve rimanere almeno un campionato attivo.",
+                )
+
+            cur.execute(
+                _sql("DELETE FROM partite WHERE campionato_id = %s"),
+                (campionato_id,),
+            )
+            cur.execute(
+                _sql("DELETE FROM campionati WHERE id = %s"),
+                (campionato_id,),
+            )
+            eliminati = cur.rowcount
+        conn.commit()
+
+    if eliminati == 0:
+        raise HTTPException(status_code=404, detail="Campionato non trovato.")
+    return None
+
+
+# -------------------------
+# GIOCATORI
+# -------------------------
 class GiocatoreCreate(BaseModel):
     nome: str = Field(..., min_length=1, max_length=60)
     cognome: str = Field(..., min_length=1, max_length=60)
@@ -377,7 +621,11 @@ def elimina_giocatore(giocatore_id: int):
     return None
 
 
+# -------------------------
+# PARTITE & STATISTICHE
+# -------------------------
 class PartitaCreate(BaseModel):
+    campionato_id: Optional[int] = None
     data_partita: str = Field(..., min_length=10, max_length=10)  # YYYY-MM-DD
     giocatore_a: str = Field(..., min_length=1, max_length=120)
     giocatore_b: str = Field(..., min_length=1, max_length=120)
@@ -397,6 +645,21 @@ class PartitaOut(PartitaCreate):
     vincitore: str
     punti_a: int
     punti_b: int
+
+
+def _risolvi_campionato_id(cur, campionato_id: Optional[int]) -> int:
+    if campionato_id is not None:
+        cur.execute(_sql("SELECT id FROM campionati WHERE id = %s"), (campionato_id,))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=400, detail="Campionato selezionato non valido.")
+        return int(row["id"])
+
+    cur.execute("SELECT id FROM campionati ORDER BY id ASC LIMIT 1")
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=400, detail="Nessun campionato disponibile.")
+    return int(row["id"])
 
 
 def calcola_risultato(p: PartitaCreate) -> tuple[str, int, int]:
@@ -525,19 +788,33 @@ def calcola_statistiche_partite(righe: list[dict]) -> dict:
 
 
 @app.get("/api/partite", response_model=list[PartitaOut])
-def lista_partite():
+def lista_partite(campionato_id: Optional[int] = Query(default=None)):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT * FROM partite ORDER BY data_partita DESC, id DESC")
+            if campionato_id is not None:
+                cur.execute(
+                    _sql(
+                        "SELECT * FROM partite WHERE campionato_id = %s ORDER BY data_partita DESC, id DESC"
+                    ),
+                    (campionato_id,),
+                )
+            else:
+                cur.execute("SELECT * FROM partite ORDER BY data_partita DESC, id DESC")
             righe = cur.fetchall()
     return [dict(r) for r in righe]
 
 
 @app.get("/api/statistiche")
-def ottieni_statistiche():
+def ottieni_statistiche(campionato_id: Optional[int] = Query(default=None)):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT * FROM partite")
+            if campionato_id is not None:
+                cur.execute(
+                    _sql("SELECT * FROM partite WHERE campionato_id = %s"),
+                    (campionato_id,),
+                )
+            else:
+                cur.execute("SELECT * FROM partite")
             righe = cur.fetchall()
     return calcola_statistiche_partite([dict(r) for r in righe])
 
@@ -545,35 +822,39 @@ def ottieni_statistiche():
 @app.post("/api/partite", response_model=PartitaOut, status_code=status.HTTP_201_CREATED)
 def crea_partita(partita: PartitaCreate):
     vincitore, punti_a, punti_b = calcola_risultato(partita)
-    params = (
-        partita.data_partita,
-        partita.giocatore_a,
-        partita.giocatore_b,
-        partita.categoria_atp,
-        partita.superficie,
-        partita.max_set,
-        partita.set1_a,
-        partita.set1_b,
-        partita.set2_a,
-        partita.set2_b,
-        partita.set3_a,
-        partita.set3_b,
-        vincitore,
-        punti_a,
-        punti_b,
-    )
 
     with get_connection() as conn:
         with conn.cursor() as cur:
+            campionato_id = _risolvi_campionato_id(cur, partita.campionato_id)
+            params = (
+                campionato_id,
+                partita.data_partita,
+                partita.giocatore_a,
+                partita.giocatore_b,
+                partita.categoria_atp,
+                partita.superficie,
+                partita.max_set,
+                partita.set1_a,
+                partita.set1_b,
+                partita.set2_a,
+                partita.set2_b,
+                partita.set3_a,
+                partita.set3_b,
+                vincitore,
+                punti_a,
+                punti_b,
+            )
+
             if _usa_postgres():
                 cur.execute(
                     """
                     INSERT INTO partite (
-                        data_partita, giocatore_a, giocatore_b, categoria_atp, superficie, max_set,
+                        campionato_id, data_partita, giocatore_a, giocatore_b,
+                        categoria_atp, superficie, max_set,
                         set1_a, set1_b, set2_a, set2_b, set3_a, set3_b,
                         vincitore, punti_a, punti_b
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING *
                     """,
                     params,
@@ -584,11 +865,12 @@ def crea_partita(partita: PartitaCreate):
                     _sql(
                         """
                         INSERT INTO partite (
-                            data_partita, giocatore_a, giocatore_b, categoria_atp, superficie, max_set,
+                            campionato_id, data_partita, giocatore_a, giocatore_b,
+                            categoria_atp, superficie, max_set,
                             set1_a, set1_b, set2_a, set2_b, set3_a, set3_b,
                             vincitore, punti_a, punti_b
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                         """
                     ),
                     params,
@@ -604,32 +886,36 @@ def crea_partita(partita: PartitaCreate):
 @app.put("/api/partite/{partita_id}", response_model=PartitaOut)
 def aggiorna_partita(partita_id: int, partita: PartitaCreate):
     vincitore, punti_a, punti_b = calcola_risultato(partita)
-    params = (
-        partita.data_partita,
-        partita.giocatore_a,
-        partita.giocatore_b,
-        partita.categoria_atp,
-        partita.superficie,
-        partita.max_set,
-        partita.set1_a,
-        partita.set1_b,
-        partita.set2_a,
-        partita.set2_b,
-        partita.set3_a,
-        partita.set3_b,
-        vincitore,
-        punti_a,
-        punti_b,
-        partita_id,
-    )
 
     with get_connection() as conn:
         with conn.cursor() as cur:
+            campionato_id = _risolvi_campionato_id(cur, partita.campionato_id)
+            params = (
+                campionato_id,
+                partita.data_partita,
+                partita.giocatore_a,
+                partita.giocatore_b,
+                partita.categoria_atp,
+                partita.superficie,
+                partita.max_set,
+                partita.set1_a,
+                partita.set1_b,
+                partita.set2_a,
+                partita.set2_b,
+                partita.set3_a,
+                partita.set3_b,
+                vincitore,
+                punti_a,
+                punti_b,
+                partita_id,
+            )
+
             if _usa_postgres():
                 cur.execute(
                     """
                     UPDATE partite
-                    SET data_partita = %s,
+                    SET campionato_id = %s,
+                        data_partita = %s,
                         giocatore_a = %s,
                         giocatore_b = %s,
                         categoria_atp = %s,
@@ -655,7 +941,8 @@ def aggiorna_partita(partita_id: int, partita: PartitaCreate):
                     _sql(
                         """
                         UPDATE partite
-                        SET data_partita = %s,
+                        SET campionato_id = %s,
+                            data_partita = %s,
                             giocatore_a = %s,
                             giocatore_b = %s,
                             categoria_atp = %s,
