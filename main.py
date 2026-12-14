@@ -410,14 +410,6 @@ def aggiorna_campionato(campionato_id: int, campionato: CampionatoCreate):
 def elimina_campionato(campionato_id: int):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) AS tot FROM campionati")
-            totale = int(cur.fetchone()["tot"])
-            if totale <= 1:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Deve rimanere almeno un campionato attivo.",
-                )
-
             cur.execute(
                 _sql("DELETE FROM partite WHERE campionato_id = %s"),
                 (campionato_id,),
@@ -427,10 +419,23 @@ def elimina_campionato(campionato_id: int):
                 (campionato_id,),
             )
             eliminati = cur.rowcount
+            if eliminati == 0:
+                conn.commit()
+                raise HTTPException(status_code=404, detail="Campionato non trovato.")
+
+            # Se era l'ultimo campionato rimasto, ne crea uno predefinito pulito
+            cur.execute("SELECT COUNT(*) AS tot FROM campionati")
+            rimasti = int(cur.fetchone()["tot"])
+            if rimasti == 0:
+                oggi = date.today().isoformat()
+                cur.execute(
+                    _sql(
+                        "INSERT INTO campionati (nome, descrizione, data_creazione) VALUES (%s, %s, %s)"
+                    ),
+                    ("Campionato Generale", "Classifica principale", oggi),
+                )
         conn.commit()
 
-    if eliminati == 0:
-        raise HTTPException(status_code=404, detail="Campionato non trovato.")
     return None
 
 

@@ -1011,12 +1011,17 @@
         </div>
 
         <!-- BARRA SELEZIONE CAMPIONATO SEMPRE VISIBILE -->
+<!-- BARRA SELEZIONE CAMPIONATO SEMPRE VISIBILE -->
         <div class="active-champ-bar">
           <div class="active-champ-info">
             <span class="active-champ-label">🥇 Campionato attivo:</span>
             <select id="selectCampionatoTop" class="active-champ-select" onchange="cambiaCampionatoAttivo(this.value)"></select>
           </div>
-          <button type="button" class="btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="apriSezione('campionati')">+ Gestisci campionati</button>
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+            <button type="button" class="btn-edit" style="margin-right:0;" onclick="rinominaCampionatoAttivoRapido()">Rinomina</button>
+            <button type="button" class="btn-del" onclick="eliminaCampionato(campionatoAttivoId)">Elimina</button>
+            <button type="button" class="btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="apriSezione('campionati')">+ Nuovo / Gestisci</button>
+          </div>
         </div>
 
         <div id="netAlert" class="net-alert"></div>
@@ -1776,6 +1781,44 @@
         feedbackCampionato.className = "msg err";
       }
     });
+
+
+async function rinominaCampionatoAttivoRapido() {
+      const camp = getCampionatoAttivo();
+      if (!camp) return;
+
+      const nuovoNome = prompt("Inserisci il nuovo nome per il campionato:", camp.nome);
+      if (nuovoNome === null) return;
+
+      const nomePulito = nuovoNome.trim();
+      if (!nomePulito) {
+        alert("Il nome del campionato non può essere vuoto.");
+        return;
+      }
+      if (nomePulito === camp.nome) return;
+
+      try {
+        const res = await fetch(`${CHAMPIONSHIPS_URL}/${camp.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome: nomePulito,
+            descrizione: camp.descrizione || null
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Errore durante la rinomina del campionato.");
+          return;
+        }
+
+        await caricaCampionati();
+      } catch (_) {
+        alert("Errore di rete durante la rinomina del campionato.");
+      }
+    }
+
 
     async function eliminaCampionato(id) {
       const target = campionatiCache.find(c => c.id === id);
