@@ -154,6 +154,9 @@ def init_db():
                 cur.execute(
                     "ALTER TABLE partite ADD COLUMN IF NOT EXISTS max_set INTEGER NOT NULL DEFAULT 3"
                 )
+                # Rimuove eventuali vecchi vincoli NOT NULL dai set (necessario per partite a 1 set secco)
+                for col in ("set1_a", "set1_b", "set2_a", "set2_b", "set3_a", "set3_b"):
+                    cur.execute(f"ALTER TABLE partite ALTER COLUMN {col} DROP NOT NULL")
             else:
                 cur.execute(CREATE_PARTITE_SQLITE)
                 cur.execute(CREATE_GIOCATORI_SQLITE)
