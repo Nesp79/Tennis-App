@@ -652,14 +652,16 @@
       renderSegnapuntiLive();
     }
     function gameLive(g) {
-      const idx = liveState.setCorrente - 1;
+      const setDaAggiornare = liveState.setCorrente;
+      const idx = setDaAggiornare - 1;
       if (g === "A") liveState.gameA[idx]++; else liveState.gameB[idx]++;
       liveState.battitoreCorrente = altro(liveState.battitoreCorrente);
       const gA = liveState.gameA[idx], gB = liveState.gameB[idx];
       if (gA >= 6 && gA - gB >= 2) chiudiSet("A", gA, gB);
       else if (gB >= 6 && gB - gA >= 2) chiudiSet("B", gA, gB);
       else if (gA === 6 && gB === 6) { liveState.tieBreakAttivo = true; liveState.tieBreakIniziatoDa = liveState.battitoreCorrente; liveState.tbPuntiA = liveState.tbPuntiB = 0; }
-      document.getElementById(`set${liveState.setCorrente}A`).value = gA; document.getElementById(`set${liveState.setCorrente}B`).value = gB;
+      document.getElementById(`set${setDaAggiornare}A`).value = liveState.gameA[idx];
+      document.getElementById(`set${setDaAggiornare}B`).value = liveState.gameB[idx];
     }
     function chiudiSet(v, gA, gB) {
       const idx = liveState.setCorrente - 1, maxSet = parseInt(selectMaxSet.value, 10);
@@ -741,13 +743,32 @@
     }
 
     function iniziaModifica(id) {
-      const p = partiteCache.find(x => x.id === id); if (!p) return; editingId = p.id;
-      document.getElementById("dataPartita").value = p.data_partita; selectCategoriaAtp.value = p.categoria_atp; selectSuperficie.value = p.superficie; selectMaxSet.value = String(p.max_set ?? 3);
+      const p = partiteCache.find(x => Number(x.id) === Number(id));
+      if (!p) { alert("Partita non trovata nello storico corrente."); return; }
+      editingId = Number(p.id);
+      torneoLiveContext = null;
+      aggiornaBannerTorneoLive();
+      if (p.campionato_id) selectCampionatoPartita.value = String(p.campionato_id);
+      document.getElementById("dataPartita").value = p.data_partita || "";
+      assicuraOpzioneGiocatore(selectCategoriaAtp, p.categoria_atp);
+      selectCategoriaAtp.value = p.categoria_atp || "ATP 250";
+      selectSuperficie.value = p.superficie || "Cemento";
+      selectMaxSet.value = String(p.max_set ?? 3);
       aggiornaSelectGiocatori(p.giocatore_a, p.giocatore_b);
-      document.getElementById("set1A").value = p.set1_a; document.getElementById("set1B").value = p.set1_b;
-      document.getElementById("set2A").value = p.set2_a ?? ""; document.getElementById("set2B").value = p.set2_b ?? "";
-      document.getElementById("set3A").value = p.set3_a ?? ""; document.getElementById("set3B").value = p.set3_b ?? "";
-      document.getElementById("btnSubmit").textContent = "Aggiorna partita"; document.getElementById("btnAnnulla").style.display = "inline-block";
+      assicuraOpzioneGiocatore(selectA, p.giocatore_a);
+      assicuraOpzioneGiocatore(selectB, p.giocatore_b);
+      selectA.value = p.giocatore_a;
+      selectB.value = p.giocatore_b;
+      document.getElementById("set1A").value = p.set1_a ?? "";
+      document.getElementById("set1B").value = p.set1_b ?? "";
+      document.getElementById("set2A").value = p.set2_a ?? "";
+      document.getElementById("set2B").value = p.set2_b ?? "";
+      document.getElementById("set3A").value = p.set3_a ?? "";
+      document.getElementById("set3B").value = p.set3_b ?? "";
+      document.getElementById("btnSubmit").textContent = "Aggiorna partita";
+      document.getElementById("btnAnnulla").style.display = "inline-block";
+      const fb = document.getElementById("feedback");
+      if (fb) { fb.textContent = ""; fb.className = "msg"; }
       apriSezione("nuova-partita");
     }
     function annullaModifica() { editingId = null; document.getElementById("btnSubmit").textContent = "Salva partita"; document.getElementById("btnAnnulla").style.display = "none"; azzeraMatchLive(); }
@@ -821,9 +842,16 @@
       e.preventDefault();
       const maxSet = parseInt(selectMaxSet.value, 10), val = id => { const v = document.getElementById(id).value; return v === "" ? null : parseInt(v, 10); };
       const payload = { campionato_id: parseInt(selectCampionatoPartita.value, 10) || campionatoAttivoId, data_partita: document.getElementById("dataPartita").value, giocatore_a: selectA.value, giocatore_b: selectB.value, categoria_atp: selectCategoriaAtp.value, superficie: selectSuperficie.value, max_set: maxSet, set1_a: val("set1A"), set1_b: val("set1B"), set2_a: maxSet === 3 ? val("set2A") : null, set2_b: maxSet === 3 ? val("set2B") : null, set3_a: maxSet === 3 ? val("set3A") : null, set3_b: maxSet === 3 ? val("set3B") : null };
+      if (payload.set1_a === null) payload.set1_a = liveState.gameA[0];
+      if (payload.set1_b === null) payload.set1_b = liveState.gameB[0];
       const isEdit = editingId !== null;
       const res = await fetch(isEdit ? `${API_URL}/${editingId}` : API_URL, { method: isEdit ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const fb = document.getElementById("feedback");
+        if (fb) { fb.textContent = err.detail || "Errore nel salvataggio della partita."; fb.className = "msg err"; }
+        return;
+      }
       const salvata = await res.json();
 
       if (!isEdit && torneoLiveContext) {
@@ -858,7 +886,17 @@
       annullaModifica();
       await Promise.all([caricaCampionati(), caricaPartite()]);
     });
-    async function eliminaPartita(id) { if (!confirm("Eliminare questa partita?")) return; await fetch(`${API_URL}/${id}`, { method: "DELETE" }); await Promise.all([caricaCampionati(), caricaPartite()]); }
+    async function eliminaPartita(id) {
+      if (!confirm("Eliminare questa partita?")) return;
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "Impossibile eliminare la partita.");
+        return;
+      }
+      if (Number(editingId) === Number(id)) annullaModifica();
+      await Promise.all([caricaCampionati(), caricaPartite()]);
+    }
 
     async function inizializzaApp() {
       renderAnteprimaPuntiTorneo();
