@@ -257,7 +257,23 @@
               <div class="row">
                 <div class="field"><label for="nomeTorneo">Nome torneo</label><input type="text" id="nomeTorneo" placeholder="Es. Open d'Inverno" required /></div>
                 <div class="field"><label for="formatoTorneo">Partenza tabellone</label><select id="formatoTorneo" onchange="aggiornaContatoreTorneo()"><option value="ottavi">Ottavi di finale (max 16)</option><option value="quarti" selected>Quarti di finale (max 8)</option><option value="semifinali">Semifinali (max 4)</option></select></div>
-                <div class="field"><label for="categoriaTorneo">Scala punti ATP</label><select id="categoriaTorneo" onchange="renderAnteprimaPuntiTorneo()"><option value="Grand Slam — US Open">Grand Slam (2000 pt)</option><option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 (1000 pt)</option><option value="ATP 500">ATP 500</option><option value="ATP 250">ATP 250</option></select></div>
+                <div class="field"><label for="categoriaTorneo">Scala punti ATP</label><select id="categoriaTorneo" onchange="renderAnteprimaPuntiTorneo()">
+                  <option value="Grand Slam — US Open">Grand Slam — US Open</option>
+                  <option value="Grand Slam — Wimbledon">Grand Slam — Wimbledon</option>
+                  <option value="Grand Slam — Roland Garros">Grand Slam — Roland Garros</option>
+                  <option value="Grand Slam — Australian Open">Grand Slam — Australian Open</option>
+                  <option value="Masters 1000 — Indian Wells Open">Masters 1000 — Indian Wells Open</option>
+                  <option value="Masters 1000 — Miami Open">Masters 1000 — Miami Open</option>
+                  <option value="Masters 1000 — Monte-Carlo Masters">Masters 1000 — Monte-Carlo Masters</option>
+                  <option value="Masters 1000 — Madrid Open">Masters 1000 — Madrid Open</option>
+                  <option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 — Internazionali d'Italia (Roma)</option>
+                  <option value="Masters 1000 — Canadian Open">Masters 1000 — Canadian Open</option>
+                  <option value="Masters 1000 — Cincinnati Open">Masters 1000 — Cincinnati Open</option>
+                  <option value="Masters 1000 — Shanghai Masters">Masters 1000 — Shanghai Masters</option>
+                  <option value="Masters 1000 — Paris Masters">Masters 1000 — Paris Masters</option>
+                  <option value="ATP 500">ATP 500</option>
+                  <option value="ATP 250">ATP 250</option>
+                </select></div>
                 <div class="field"><label for="superficieTorneo">Superficie</label><select id="superficieTorneo"><option value="Cemento">Cemento</option><option value="Erba">Erba</option><option value="Terra rossa">Terra rossa</option></select></div>
               </div>
               <div class="field" style="margin-bottom:0.75rem;">
@@ -322,7 +338,23 @@
               <div class="row">
                 <div class="field"><label for="campionatoPartita">Campionato</label><select id="campionatoPartita" required></select></div>
                 <div class="field"><label for="dataPartita">Data</label><input type="date" id="dataPartita" required /></div>
-                <div class="field"><label for="categoriaAtp">Torneo / Categoria</label><select id="categoriaAtp" required><option value="ATP 250">ATP 250</option><option value="ATP 500">ATP 500</option><option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 — Roma</option><option value="Grand Slam — US Open">Grand Slam — US Open</option></select></div>
+                <div class="field"><label for="categoriaAtp">Torneo / Categoria</label><select id="categoriaAtp" required>
+                  <option value="ATP 250">ATP 250</option>
+                  <option value="ATP 500">ATP 500</option>
+                  <option value="Masters 1000 — Indian Wells Open">Masters 1000 — Indian Wells Open</option>
+                  <option value="Masters 1000 — Miami Open">Masters 1000 — Miami Open</option>
+                  <option value="Masters 1000 — Monte-Carlo Masters">Masters 1000 — Monte-Carlo Masters</option>
+                  <option value="Masters 1000 — Madrid Open">Masters 1000 — Madrid Open</option>
+                  <option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 — Internazionali d'Italia (Roma)</option>
+                  <option value="Masters 1000 — Canadian Open">Masters 1000 — Canadian Open</option>
+                  <option value="Masters 1000 — Cincinnati Open">Masters 1000 — Cincinnati Open</option>
+                  <option value="Masters 1000 — Shanghai Masters">Masters 1000 — Shanghai Masters</option>
+                  <option value="Masters 1000 — Paris Masters">Masters 1000 — Paris Masters</option>
+                  <option value="Grand Slam — Australian Open">Grand Slam — Australian Open</option>
+                  <option value="Grand Slam — Roland Garros">Grand Slam — Roland Garros</option>
+                  <option value="Grand Slam — Wimbledon">Grand Slam — Wimbledon</option>
+                  <option value="Grand Slam — US Open">Grand Slam — US Open</option>
+                </select></div>
                 <div class="field"><label for="superficieCampo">Superficie</label><select id="superficieCampo" required><option value="Cemento">Cemento</option><option value="Erba">Erba</option><option value="Terra rossa">Terra rossa</option></select></div>
                 <div class="field"><label for="maxSet">Set</label><select id="maxSet" required><option value="3">3 set</option><option value="1">1 set</option></select></div>
               </div>
@@ -533,7 +565,12 @@
 
     // TORNEI
     function calcolaScalaPuntiPreview(categoria) {
-      const map = { "Grand Slam — US Open": 2000, "Masters 1000 — Internazionali d'Italia (Roma)": 1000, "ATP 500": 500, "ATP 250": 250 };
+      const map = Object.fromEntries([
+        ...["Grand Slam — Australian Open", "Grand Slam — Roland Garros", "Grand Slam — Wimbledon", "Grand Slam — US Open"].map(k => [k, 2000]),
+        ...["Masters 1000 — Indian Wells Open", "Masters 1000 — Miami Open", "Masters 1000 — Monte-Carlo Masters", "Masters 1000 — Madrid Open", "Masters 1000 — Internazionali d'Italia (Roma)", "Masters 1000 — Canadian Open", "Masters 1000 — Cincinnati Open", "Masters 1000 — Shanghai Masters", "Masters 1000 — Paris Masters"].map(k => [k, 1000]),
+        ["ATP 500", 500],
+        ["ATP 250", 250]
+      ]);
       const base = map[categoria] || 2000;
       return [["1° Vincitore", base], ["2° Finalista", Math.round(base*0.6)], ["Semifinali", Math.round(base*0.36)], ["Quarti", Math.round(base*0.18)], ["Ottavi", Math.round(base*0.09)]];
     }
