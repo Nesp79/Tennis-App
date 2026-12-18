@@ -32,280 +32,114 @@
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
       --sidebar-w: 270px;
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 0;
-      line-height: 1.45;
-      -webkit-text-size-adjust: 100%;
-    }
-
+    body { font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.45; }
     .app-shell { display: flex; min-height: 100vh; }
-
-    .sidebar {
-      width: var(--sidebar-w);
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 1.35rem 1rem;
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      z-index: 1000;
-      transition: transform 0.22s ease;
-      overflow-y: auto;
-    }
-
-    .sidebar-brand {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 0.4rem 1rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 0.9rem;
-    }
-
-    .sidebar-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
-    .sidebar-sub { font-size: 0.75rem; color: #94a3b8; margin-top: 0.15rem; }
-
-    .btn-close-sidebar {
-      display: none; background: rgba(255, 255, 255, 0.1);
-      color: #fff; padding: 0.35rem 0.6rem; border-radius: 8px; font-size: 0.9rem;
-    }
-
-    .championship-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 0.65rem 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .championship-box label {
-      display: block; font-size: 0.7rem; text-transform: uppercase;
-      letter-spacing: 0.05em; color: #94a3b8; margin-bottom: 0.32rem;
-    }
-
-    .championship-box select {
-      width: 100%; background: #1e293b; color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px;
-      padding: 0.45rem 0.55rem; font-size: 0.88rem; font-weight: 700;
-    }
-
+    .sidebar { width: var(--sidebar-w); background: #0f172a; color: #f8fafc; padding: 1.35rem 1rem; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 1000; transition: transform 0.22s ease; overflow-y: auto; }
+    .sidebar-brand { display: flex; align-items: center; justify-content: space-between; padding: 0 0.4rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 0.9rem; }
+    .sidebar-title { font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .sidebar-sub { font-size: 0.75rem; color: #94a3b8; }
+    .btn-close-sidebar { display: none; background: rgba(255,255,255,0.1); color: #fff; padding: 0.35rem 0.6rem; border-radius: 8px; }
+    .championship-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 0.65rem 0.75rem; margin-bottom: 1rem; }
+    .championship-box label { display: block; font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; margin-bottom: 0.32rem; }
+    .championship-box select { width: 100%; background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 0.45rem 0.55rem; font-weight: 700; }
     .nav-list { display: flex; flex-direction: column; gap: 0.35rem; }
-
-    .nav-btn {
-      width: 100%; text-align: left; background: transparent; color: #cbd5e1;
-      padding: 0.72rem 0.85rem; border-radius: 10px; font-size: 0.92rem; font-weight: 600;
-      display: flex; align-items: center; gap: 0.65rem;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; color: #cbd5e1; padding: 0.72rem 0.85rem; border-radius: 10px; font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; gap: 0.65rem; }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .nav-btn.active { background: var(--accent); color: #fff; }
-
-    .sidebar-footer {
-      margin-top: auto; padding-top: 1rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 0.76rem; color: #94a3b8; padding-left: 0.4rem;
-    }
-
-    .sidebar-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(15, 23, 42, 0.45); z-index: 900;
-    }
+    .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.76rem; color: #94a3b8; padding-left: 0.4rem; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 900; }
     .sidebar-backdrop.show { display: block; }
-
     .main-area { flex: 1; margin-left: var(--sidebar-w); padding: 1.5rem 1.25rem 3rem; min-width: 0; }
     .container { max-width: 1080px; margin: 0 auto; }
-
-    .active-champ-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
-      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
-      border-radius: 12px; padding: 0.65rem 1rem; margin-bottom: 1.15rem; box-shadow: var(--shadow);
-    }
-
+    .active-champ-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 0.65rem 1rem; margin-bottom: 1.15rem; box-shadow: var(--shadow); }
     .active-champ-info { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
-    .active-champ-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--muted); }
-    .active-champ-select {
-      padding: 0.35rem 0.65rem; font-size: 0.92rem; font-weight: 700;
-      border-radius: 8px; border: 1px solid #cbd5e1; background: var(--surface-soft); color: var(--text);
-    }
-
-    .topbar-mobile {
-      display: none; align-items: center; justify-content: space-between;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 0.65rem 0.9rem; margin-bottom: 1rem; box-shadow: var(--shadow);
-    }
-
-    .btn-menu-toggle { background: #0f172a; color: #fff; padding: 0.48rem 0.85rem; border-radius: 8px; font-size: 0.9rem; font-weight: 700; }
-
+    .active-champ-label { font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+    .active-champ-select { padding: 0.35rem 0.65rem; font-size: 0.92rem; font-weight: 700; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--surface-soft); }
+    .topbar-mobile { display: none; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.65rem 0.9rem; margin-bottom: 1rem; }
+    .btn-menu-toggle { background: #0f172a; color: #fff; padding: 0.48rem 0.85rem; border-radius: 8px; font-weight: 700; }
     .view-section { display: none; }
     .view-section.active { display: block; }
-
-    .net-alert {
-      display: none; background: var(--warn-bg); border: 1px solid var(--warn-border);
-      color: var(--warn-text); border-radius: 12px; padding: 0.85rem 1rem;
-      margin-bottom: 1.25rem; font-size: 0.88rem; font-weight: 600;
-    }
+    .net-alert { display: none; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; font-weight: 600; }
     .net-alert.show { display: block; }
-
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.35rem; }
-    .header h1 { margin: 0; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header h1 { margin: 0; font-size: 1.65rem; font-weight: 800; }
     .header p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.92rem; }
-
-    .badge-rule {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 0.45rem 0.8rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; box-shadow: var(--shadow);
-    }
-
+    .badge-rule { background: var(--surface); border: 1px solid var(--border); padding: 0.45rem 0.8rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
     .scoreboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.35rem; }
-
-    .player-card {
-      background: var(--surface); border: 1px solid var(--border); border-top: 4px solid #cbd5e1;
-      border-radius: 14px; padding: 1.25rem; text-align: center; box-shadow: var(--shadow);
-    }
-    .player-card.leader {
-      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 75%);
-      border-color: var(--accent-border); border-top-color: var(--accent);
-    }
-    .player-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 0.25rem; }
-    .player-card h2 { margin: 0 0 0.5rem; font-size: 1.3rem; font-weight: 700; }
-    .pts { font-size: 2.35rem; font-weight: 800; color: var(--accent-dark); line-height: 1.1; }
-    .pts span.unit { font-size: 1rem; font-weight: 700; color: var(--muted); }
-    .player-meta { margin-top: 0.5rem; font-size: 0.88rem; color: var(--muted); font-weight: 600; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 1.25rem 1.35rem; margin-bottom: 1.35rem; box-shadow: var(--shadow);
-    }
+    .player-card { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid #cbd5e1; border-radius: 14px; padding: 1.25rem; text-align: center; box-shadow: var(--shadow); }
+    .player-card.leader { background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 75%); border-color: var(--accent-border); border-top-color: var(--accent); }
+    .player-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .player-card h2 { margin: 0.25rem 0 0.5rem; font-size: 1.3rem; }
+    .pts { font-size: 2.35rem; font-weight: 800; color: var(--accent-dark); }
+    .pts span.unit { font-size: 1rem; color: var(--muted); }
+    .player-meta { margin-top: 0.4rem; color: var(--muted); font-weight: 600; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.35rem; margin-bottom: 1.35rem; box-shadow: var(--shadow); }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
     .card h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
     .card-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-
     .editing-pill { display: none; background: #dbeafe; color: var(--blue-dark); font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px; }
     .editing-pill.active { display: inline-block; }
-
     .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
-    .quick-btn {
-      background: var(--surface-soft); border: 1px solid var(--border); color: var(--text);
-      padding: 0.95rem 1rem; border-radius: 12px; text-align: left; display: flex; flex-direction: column; gap: 0.2rem;
-    }
+    .quick-btn { background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); padding: 0.95rem 1rem; border-radius: 12px; text-align: left; display: flex; flex-direction: column; gap: 0.2rem; }
     .quick-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .quick-btn strong { font-size: 0.96rem; color: var(--text); }
-    .quick-btn span { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
-
-    .live-sets-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
-    .set-chip {
-      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px;
-      padding: 0.28rem 0.75rem; font-size: 0.8rem; font-weight: 700; color: #334155;
-      display: inline-flex; align-items: center; gap: 0.3rem;
-    }
+    .live-sets-strip { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.75rem; }
+    .set-chip { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; padding: 0.26rem 0.72rem; font-size: 0.8rem; font-weight: 700; color: #334155; display: inline-flex; align-items: center; gap: 0.3rem; }
     .set-chip.active-set { background: #eff6ff; border-color: #93c5fd; color: var(--blue-dark); }
     .set-chip.done-set { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-dark); }
-
     .live-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; margin-bottom: 0.85rem; }
-    .live-box {
-      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1rem; text-align: center; transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .live-box.serving { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14); background: #fff; }
-
-    .live-player-header { display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-bottom: 0.25rem; flex-wrap: wrap; }
-    .live-player-name { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .live-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+    .live-box.serving { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(5,150,105,0.14); background: #fff; }
+    .live-player-header { display: flex; align-items: center; justify-content: center; gap: 0.45rem; flex-wrap: wrap; }
+    .live-player-name { font-size: 0.88rem; font-weight: 700; }
     .serve-pill { display: none; background: var(--accent); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.14rem 0.5rem; border-radius: 999px; }
     .live-box.serving .serve-pill { display: inline-block; }
-    .live-games-sub { font-size: 0.82rem; font-weight: 700; color: var(--blue-dark); margin-bottom: 0.35rem; }
-    .live-score { font-size: 2.4rem; font-weight: 900; color: var(--text); line-height: 1.1; margin-bottom: 0.75rem; }
+    .live-games-sub { font-size: 0.82rem; font-weight: 700; color: var(--blue-dark); margin: 0.25rem 0; }
+    .live-score { font-size: 2.4rem; font-weight: 900; margin-bottom: 0.75rem; }
     .live-score.adv { color: var(--accent-dark); }
-
-    .btn-point { width: 100%; background: var(--accent); color: #fff; padding: 0.65rem 0.9rem; font-size: 0.92rem; }
-    .btn-point:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-point { width: 100%; background: var(--accent); color: #fff; padding: 0.65rem 0.9rem; }
     .btn-point:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .live-status-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem;
-      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;
-      padding: 0.65rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.86rem; font-weight: 600;
-    }
-
-    .live-status-badge {
-      background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border);
-      padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
-    }
+    .live-status-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.86rem; font-weight: 600; }
+    .live-status-badge { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border); padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .live-status-badge.tiebreak { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
-
-    .serve-control { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0; }
-    .serve-control select { padding: 0.25rem 0.5rem; font-size: 0.82rem; border-radius: 7px; }
-
+    .serve-control { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 700; margin-bottom: 0; }
     .row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 0.9rem; align-items: flex-end; }
     .field { display: flex; flex-direction: column; min-width: 160px; flex: 1; }
     label { font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem; }
-
-    input[type="date"], input[type="text"], input[type="number"], select {
-      padding: 0.55rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px;
-      font-size: 1rem; color: var(--text); background: var(--surface);
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
-
+    input[type="date"], input[type="text"], input[type="number"], select { padding: 0.55rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; color: var(--text); background: var(--surface); }
     .set-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.75rem; flex: 1; min-width: 155px; }
     .set-box.disabled-set { opacity: 0.5; }
     .set-inputs { display: flex; align-items: center; gap: 0.45rem; }
-    .set-inputs input { width: 60px; text-align: center; font-weight: 700; background: var(--surface); }
+    .set-inputs input { width: 60px; text-align: center; font-weight: 700; }
     .sep { font-weight: 700; color: var(--muted); }
-
     .actions-form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.35rem; }
     button { padding: 0.6rem 1.05rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.92rem; }
     .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-dark); }
     .btn-secondary { background: #e2e8f0; color: #334155; }
-    .btn-secondary:hover { background: #cbd5e1; }
     .btn-edit { background: #eff6ff; color: var(--blue-dark); border: 1px solid #bfdbfe; font-size: 0.78rem; padding: 0.38rem 0.65rem; margin-right: 0.35rem; }
-    .btn-edit:hover { background: #dbeafe; }
     .btn-del { background: #fef2f2; color: var(--danger-dark); border: 1px solid #fecaca; font-size: 0.78rem; padding: 0.38rem 0.65rem; }
-    .btn-del:hover { background: #fee2e2; }
-
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-wrap { overflow-x: auto; }
     .anagrafica-list { margin-top: 1rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th {
-      background: var(--surface-soft); color: var(--muted); font-size: 0.76rem;
-      text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700;
-      padding: 0.7rem 0.75rem; text-align: left; border-bottom: 2px solid var(--border); white-space: nowrap;
-    }
+    th { background: var(--surface-soft); color: var(--muted); font-size: 0.76rem; text-transform: uppercase; font-weight: 700; padding: 0.7rem 0.75rem; text-align: left; border-bottom: 2px solid var(--border); white-space: nowrap; }
     td { padding: 0.72rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tbody tr:hover { background: #f8fafc; }
-
-    .rank-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 26px; height: 26px; border-radius: 999px; font-weight: 800; font-size: 0.82rem;
-      background: var(--surface-soft); border: 1px solid var(--border); color: var(--text);
-    }
+    .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; background: var(--surface-soft); border: 1px solid var(--border); }
     .rank-1 { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
     .rank-2 { background: #e2e8f0; border-color: #cbd5e1; color: #1e293b; }
     .rank-3 { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
-
     .cat-pill { display: inline-block; background: #eff6ff; color: var(--blue-dark); border: 1px solid #bfdbfe; font-weight: 700; font-size: 0.76rem; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
     .cat-slam { background: #faf5ff; color: #6b21a8; border-color: #d8b4fe; }
     .cat-masters { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
-
-    .surf-pill { display: inline-block; font-weight: 700; font-size: 0.76rem; padding: 0.18rem 0.52rem; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
-    .surf-cemento { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
-    .surf-erba { background: #dcfce7; color: #166534; border-color: #86efac; }
-    .surf-terra { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
-
+    .surf-pill { display: inline-block; font-weight: 700; font-size: 0.76rem; padding: 0.18rem 0.52rem; border-radius: 999px; white-space: nowrap; }
+    .surf-cemento { background: #f1f5f9; color: #334155; }
+    .surf-erba { background: #dcfce7; color: #166534; }
+    .surf-terra { background: #ffedd5; color: #9a3412; }
     .note-muted { color: var(--muted); font-style: italic; }
-    .winner-badge { display: inline-block; background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border); font-weight: 700; font-size: 0.82rem; padding: 0.2rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .winner-badge { display: inline-block; background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border); font-weight: 700; font-size: 0.82rem; padding: 0.2rem 0.55rem; border-radius: 999px; }
     .pts-pill { font-weight: 700; background: var(--surface-soft); border: 1px solid var(--border); padding: 0.22rem 0.55rem; border-radius: 6px; white-space: nowrap; }
-
     .msg { margin-top: 0.65rem; font-size: 0.88rem; font-weight: 600; min-height: 1.2rem; }
     .err { color: var(--danger); }
     .ok { color: var(--accent-dark); }
-
-    /* Bracket Torneo */
     .bracket-scroll { overflow-x: auto; padding-bottom: 0.5rem; }
     .bracket-grid { display: grid; gap: 0.75rem; align-items: center; min-width: 760px; }
     .bracket-col-title { text-align: center; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 0.45rem; }
@@ -314,7 +148,6 @@
     .bracket-player.win { font-weight: 800; color: var(--accent-dark); }
     .seed-tag { font-size: 0.7rem; background: #e2e8f0; color: #0f172a; border-radius: 999px; padding: 0.05rem 0.4rem; font-weight: 700; }
     .bracket-final { text-align: center; border: 2px solid var(--accent); border-radius: 12px; padding: 0.8rem; background: var(--accent-soft); }
-
     @media (max-width: 860px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -323,31 +156,22 @@
       .topbar-mobile { display: flex; }
     }
     @media (max-width: 640px) {
-      .header h1 { font-size: 1.4rem; }
       .scoreboard, .live-grid, .quick-grid { grid-template-columns: 1fr; }
-      .pts, .live-score { font-size: 2rem; }
-      .card { padding: 1rem; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="chiudiMenuLaterale()"></div>
-
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <div>
-          <div class="sidebar-title">Sfide Tennis</div>
-          <div class="sidebar-sub">Campionati, Tornei & ATP</div>
-        </div>
+        <div><div class="sidebar-title">Sfide Tennis</div><div class="sidebar-sub">Campionati, Tornei & ATP</div></div>
         <button type="button" class="btn-close-sidebar" onclick="chiudiMenuLaterale()">✕</button>
       </div>
-
       <div class="championship-box">
         <label for="selectCampionatoSidebar">Campionato selezionato</label>
         <select id="selectCampionatoSidebar" onchange="cambiaCampionatoAttivo(this.value)"></select>
       </div>
-
       <nav class="nav-list">
         <button type="button" class="nav-btn active" data-view="home" onclick="apriSezione('home')"><span>🏠</span> Panoramica</button>
         <button type="button" class="nav-btn" data-view="campionati" onclick="apriSezione('campionati')"><span>🥇</span> Campionati</button>
@@ -358,7 +182,6 @@
         <button type="button" class="nav-btn" data-view="statistiche" onclick="apriSezione('statistiche')"><span>📊</span> Statistiche</button>
         <button type="button" class="nav-btn" data-view="storico" onclick="apriSezione('storico')"><span>📋</span> Storico partite</button>
       </nav>
-
       <div class="sidebar-footer">250 · 500 · Masters 1000 · Slam</div>
     </aside>
 
@@ -366,7 +189,7 @@
       <div class="container">
         <div class="topbar-mobile">
           <button type="button" class="btn-menu-toggle" onclick="apriMenuLaterale()">☰ Menù</button>
-          <strong id="mobileCurrentTitle" style="font-size: 0.95rem;">Panoramica</strong>
+          <strong id="mobileCurrentTitle">Panoramica</strong>
         </div>
 
         <div class="active-champ-bar">
@@ -374,10 +197,10 @@
             <span class="active-champ-label">🥇 Campionato attivo:</span>
             <select id="selectCampionatoTop" class="active-champ-select" onchange="cambiaCampionatoAttivo(this.value)"></select>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
             <button type="button" class="btn-edit" style="margin-right:0;" onclick="rinominaCampionatoAttivoRapido()">Rinomina</button>
             <button type="button" class="btn-del" onclick="eliminaCampionato(campionatoAttivoId)">Elimina</button>
-            <button type="button" class="btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="apriSezione('campionati')">+ Nuovo / Gestisci</button>
+            <button type="button" class="btn-secondary" style="padding:0.35rem 0.75rem;font-size:0.82rem;" onclick="apriSezione('campionati')">+ Nuovo / Gestisci</button>
           </div>
         </div>
 
@@ -386,33 +209,15 @@
         <!-- HOME -->
         <section id="view-home" class="view-section active">
           <header class="header">
-            <div>
-              <h1 id="titoloHomeCampionato">Campionato Generale</h1>
-              <p id="sottotitoloHomeCampionato">Riepilogo sfide e accesso rapido dal menù laterale</p>
-            </div>
+            <div><h1 id="titoloHomeCampionato">Campionato Generale</h1><p id="sottotitoloHomeCampionato">Riepilogo sfide</p></div>
             <span class="badge-rule">250 · 500 · Masters 1000 · Slam</span>
           </header>
-
           <div class="scoreboard">
-            <div class="player-card" id="cardA">
-              <div class="player-label">Giocatore A</div>
-              <h2 id="nomeCardA">Giocatore A</h2>
-              <div class="pts"><span id="totPuntiA">0</span> <span class="unit">pt</span></div>
-              <div class="player-meta" id="vittorieA">0 vittorie</div>
-            </div>
-            <div class="player-card" id="cardB">
-              <div class="player-label">Giocatore B</div>
-              <h2 id="nomeCardB">Giocatore B</h2>
-              <div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div>
-              <div class="player-meta" id="vittorieB">0 vittorie</div>
-            </div>
+            <div class="player-card" id="cardA"><div class="player-label">Giocatore A</div><h2 id="nomeCardA">Giocatore A</h2><div class="pts"><span id="totPuntiA">0</span> <span class="unit">pt</span></div><div class="player-meta" id="vittorieA">0 vittorie</div></div>
+            <div class="player-card" id="cardB"><div class="player-label">Giocatore B</div><h2 id="nomeCardB">Giocatore B</h2><div class="pts"><span id="totPuntiB">0</span> <span class="unit">pt</span></div><div class="player-meta" id="vittorieB">0 vittorie</div></div>
           </div>
-
           <div class="card">
-            <div class="card-header">
-              <h3>Accesso rapido</h3>
-              <span class="card-sub">Partite, tornei e classifica del campionato attivo</span>
-            </div>
+            <div class="card-header"><h3>Accesso rapido</h3></div>
             <div class="quick-grid">
               <button type="button" class="quick-btn" onclick="apriSezione('tornei')"><strong>🏟️ Modalità Torneo</strong><span>Ottavi, quarti o semifinali con seed #1/#2</span></button>
               <button type="button" class="quick-btn" onclick="apriSezione('nuova-partita')"><strong>🎾 Nuova partita & Live</strong><span>Segnapunti live, tie-break e match 1 o 3 set</span></button>
@@ -420,122 +225,54 @@
               <button type="button" class="quick-btn" onclick="apriSezione('anagrafica')"><strong>👥 Anagrafica giocatori</strong><span>Gestisci i giocatori condivisi</span></button>
             </div>
           </div>
-
           <div class="card">
-            <div class="card-header">
-              <h3>Ultime 3 partite del campionato</h3>
-              <button type="button" class="btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" onclick="apriSezione('storico')">Vedi tutte</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Data</th><th>Sfida</th><th>Punteggio</th><th>Vincitore</th></tr></thead>
-                <tbody id="tabellaUltimePartite"><tr><td colspan="4">Nessuna partita registrata.</td></tr></tbody>
-              </table>
-            </div>
+            <div class="card-header"><h3>Ultime 3 partite del campionato</h3><button type="button" class="btn-secondary" style="padding:0.35rem 0.7rem;font-size:0.8rem;" onclick="apriSezione('storico')">Vedi tutte</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Data</th><th>Sfida</th><th>Punteggio</th><th>Vincitore</th></tr></thead><tbody id="tabellaUltimePartite"></tbody></table></div>
           </div>
         </section>
 
         <!-- CAMPIONATI -->
         <section id="view-campionati" class="view-section">
-          <header class="header">
-            <div><h1>Gestione Campionati</h1><p>Crea più campionati per gestire classifiche separate</p></div>
-          </header>
+          <header class="header"><div><h1>Gestione Campionati</h1><p>Crea, rinomina o elimina campionati</p></div></header>
           <div class="card">
-            <div class="card-header">
-              <h3 id="titoloFormCampionato">Crea nuovo campionato</h3>
-              <span id="badgeModificaCampionato" class="editing-pill">Modifica campionato</span>
-            </div>
+            <div class="card-header"><h3 id="titoloFormCampionato">Crea nuovo campionato</h3><span id="badgeModificaCampionato" class="editing-pill">Modifica campionato</span></div>
             <form id="formCampionato">
               <div class="row">
                 <div class="field"><label for="nomeCampionato">Nome campionato</label><input type="text" id="nomeCampionato" maxlength="100" required /></div>
-                <div class="field"><label for="descrizioneCampionato">Descrizione / Partecipanti</label><input type="text" id="descrizioneCampionato" maxlength="300" /></div>
+                <div class="field"><label for="descrizioneCampionato">Descrizione</label><input type="text" id="descrizioneCampionato" maxlength="300" /></div>
               </div>
-              <div class="actions-form">
-                <button type="submit" id="btnSubmitCampionato" class="btn-primary">Crea campionato</button>
-                <button type="button" id="btnAnnullaCampionato" class="btn-secondary" style="display:none;" onclick="annullaModificaCampionato()">Annulla</button>
-              </div>
+              <div class="actions-form"><button type="submit" id="btnSubmitCampionato" class="btn-primary">Crea campionato</button><button type="button" id="btnAnnullaCampionato" class="btn-secondary" style="display:none;" onclick="annullaModificaCampionato()">Annulla</button></div>
               <div id="feedbackCampionato" class="msg"></div>
             </form>
-            <div class="table-wrap anagrafica-list">
-              <table>
-                <thead><tr><th>Campionato</th><th>Descrizione</th><th>Partite</th><th>Creato il</th><th>Azioni</th></tr></thead>
-                <tbody id="tabellaCampionati"><tr><td colspan="5">Caricamento...</td></tr></tbody>
-              </table>
-            </div>
+            <div class="table-wrap anagrafica-list"><table><thead><tr><th>Campionato</th><th>Descrizione</th><th>Partite</th><th>Creato il</th><th>Azioni</th></tr></thead><tbody id="tabellaCampionati"></tbody></table></div>
           </div>
         </section>
 
         <!-- TORNEI -->
         <section id="view-tornei" class="view-section">
-          <header class="header">
-            <div>
-              <h1>Modalità Torneo</h1>
-              <p>Ottavi, Quarti o Semifinali · Seed automatico dai primi 2 in classifica · Punti a scalare</p>
-            </div>
-          </header>
-
+          <header class="header"><div><h1>Modalità Torneo</h1><p>Ottavi, Quarti o Semifinali · Seed automatico dai primi 2 · Punti a scalare</p></div></header>
           <div class="card">
-            <div class="card-header">
-              <h3>Crea nuovo torneo</h3>
-              <span class="card-sub">I primi 2 della classifica vengono messi agli estremi opposti</span>
-            </div>
+            <div class="card-header"><h3>Crea nuovo torneo</h3><span class="card-sub">I primi 2 della classifica vengono messi agli estremi opposti</span></div>
             <form id="formTorneo">
               <div class="row">
-                <div class="field">
-                  <label for="nomeTorneo">Nome torneo</label>
-                  <input type="text" id="nomeTorneo" placeholder="Es. Open d'Inverno" required />
-                </div>
-                <div class="field">
-                  <label for="formatoTorneo">Partenza tabellone</label>
-                  <select id="formatoTorneo" onchange="aggiornaContatoreTorneo()">
-                    <option value="ottavi">Ottavi di finale (max 16)</option>
-                    <option value="quarti" selected>Quarti di finale (max 8)</option>
-                    <option value="semifinali">Semifinali (max 4)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="categoriaTorneo">Scala punti ATP</label>
-                  <select id="categoriaTorneo">
-                    <option value="Grand Slam — US Open">Grand Slam (2000 · 1200 · 720 · 360 · 180)</option>
-                    <option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 (1000 · 600 · 360 · 180 · 90)</option>
-                    <option value="ATP 500">ATP 500</option>
-                    <option value="ATP 250">ATP 250</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="superficieTorneo">Superficie</label>
-                  <select id="superficieTorneo">
-                    <option value="Cemento">Cemento</option>
-                    <option value="Erba">Erba</option>
-                    <option value="Terra rossa">Terra rossa</option>
-                  </select>
-                </div>
+                <div class="field"><label for="nomeTorneo">Nome torneo</label><input type="text" id="nomeTorneo" placeholder="Es. Open d'Inverno" required /></div>
+                <div class="field"><label for="formatoTorneo">Partenza tabellone</label><select id="formatoTorneo" onchange="aggiornaContatoreTorneo()"><option value="ottavi">Ottavi di finale (max 16)</option><option value="quarti" selected>Quarti di finale (max 8)</option><option value="semifinali">Semifinali (max 4)</option></select></div>
+                <div class="field"><label for="categoriaTorneo">Scala punti ATP</label><select id="categoriaTorneo" onchange="renderAnteprimaPuntiTorneo()"><option value="Grand Slam — US Open">Grand Slam (2000 pt)</option><option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 (1000 pt)</option><option value="ATP 500">ATP 500</option><option value="ATP 250">ATP 250</option></select></div>
+                <div class="field"><label for="superficieTorneo">Superficie</label><select id="superficieTorneo"><option value="Cemento">Cemento</option><option value="Erba">Erba</option><option value="Terra rossa">Terra rossa</option></select></div>
               </div>
-
               <div class="field" style="margin-bottom:0.75rem;">
                 <label>Seleziona giocatori dall'anagrafica (<span id="contatoreTorneo">0</span> selezionati)</label>
                 <div id="listaCheckGiocatoriTorneo" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:0.45rem;max-height:210px;overflow:auto;padding:0.65rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);"></div>
               </div>
-
               <div class="row">
-                <div class="field">
-                  <label for="ospiteNome">Giocatore ospite al volo (non salvato in anagrafica)</label>
-                  <div style="display:flex;gap:0.5rem;">
-                    <input type="text" id="ospiteNome" placeholder="Es. Matteo Berrettini" />
-                    <button type="button" class="btn-secondary" onclick="aggiungiOspiteTorneo()">+ Aggiungi</button>
-                  </div>
-                </div>
+                <div class="field"><label for="ospiteNome">Giocatore ospite al volo (non salvato in anagrafica)</label><div style="display:flex;gap:0.5rem;"><input type="text" id="ospiteNome" placeholder="Es. Matteo Berrettini" /><button type="button" class="btn-secondary" onclick="aggiungiOspiteTorneo()">+ Aggiungi</button></div></div>
               </div>
-
               <div id="pillOspitiTorneo" class="live-sets-strip"></div>
-
-              <div class="actions-form">
-                <button type="submit" class="btn-primary">Genera tabellone (seed + random)</button>
-              </div>
+              <div class="actions-form"><button type="submit" class="btn-primary">Genera tabellone (seed + random)</button></div>
               <div id="feedbackTorneo" class="msg"></div>
+              <div id="anteprimaPuntiTorneo" class="live-sets-strip" style="margin-top:0.5rem;"></div>
             </form>
           </div>
-
           <div class="card">
             <div class="card-header">
               <h3>Tabellone torneo</h3>
@@ -545,56 +282,32 @@
               </div>
             </div>
             <div id="infoTorneoCorrente" class="card-sub" style="margin-bottom:0.75rem;"></div>
-            <div class="bracket-scroll">
-              <div id="bracketConvergente" class="bracket-grid"></div>
-            </div>
+            <div class="bracket-scroll"><div id="bracketConvergente" class="bracket-grid"></div></div>
           </div>
         </section>
 
         <!-- NUOVA PARTITA & LIVE -->
         <section id="view-nuova-partita" class="view-section">
-          <header class="header">
-            <div>
-              <h1>Nuova partita & Segnapunti Live</h1>
-              <p id="sottotitoloNuovaPartita">Partita associata al campionato selezionato</p>
+          <header class="header"><div><h1>Nuova partita & Segnapunti Live</h1><p id="sottotitoloNuovaPartita">Partita associata al campionato selezionato</p></div></header>
+          <div id="torneoLiveBanner" class="active-champ-bar" style="display:none;border-left-color:var(--blue);background:#eff6ff;">
+            <div class="active-champ-info">
+              <span class="active-champ-label" style="color:var(--blue-dark);">🏟️ Match di torneo attivo:</span>
+              <strong id="torneoLiveDettagli"></strong>
             </div>
-          </header>
-
+            <button type="button" class="btn-secondary" style="padding:0.35rem 0.7rem;font-size:0.82rem;" onclick="annullaContestoTorneoLive()">Esci dal torneo</button>
+          </div>
           <div class="card">
-            <div class="card-header">
-              <h3>Segnapunti live</h3>
-              <span id="statoGameBadge" class="live-status-badge">1° Set · Inizio game</span>
-            </div>
+            <div class="card-header"><h3>Segnapunti live</h3><span id="statoGameBadge" class="live-status-badge">1° Set · Inizio game</span></div>
             <div id="liveSetsStrip" class="live-sets-strip"></div>
             <div class="live-status-bar">
               <div id="riepilogoSetVinti">Set vinti: 0 - 0</div>
-              <label class="serve-control">
-                <span>1ª battuta match:</span>
-                <select id="selectPrimaBattuta" onchange="impostaPrimaBattutaMatch(this.value)">
-                  <option value="A">Giocatore A</option><option value="B">Giocatore B</option>
-                </select>
-              </label>
-              <label class="serve-control">
-                <span>Battuta:</span>
-                <select id="selectBattitore" onchange="impostaBattitoreManuale(this.value)">
-                  <option value="A">Giocatore A</option><option value="B">Giocatore B</option>
-                </select>
-              </label>
-              <div id="ultimoEventoLive" class="card-sub">Pronto a segnare</div>
+              <label class="serve-control"><span>1ª battuta:</span><select id="selectPrimaBattuta" onchange="impostaPrimaBattutaMatch(this.value)"><option value="A">A</option><option value="B">B</option></select></label>
+              <label class="serve-control"><span>Battuta:</span><select id="selectBattitore" onchange="impostaBattitoreManuale(this.value)"><option value="A">A</option><option value="B">B</option></select></label>
+              <div id="ultimoEventoLive" class="card-sub">Pronto</div>
             </div>
             <div class="live-grid">
-              <div class="live-box serving" id="boxLiveA">
-                <div class="live-player-header"><span class="live-player-name" id="nomeLiveA">Giocatore A</span><span class="serve-pill">🎾 Al servizio</span></div>
-                <div class="live-games-sub" id="gameLiveA">Game nel 1° set: 0</div>
-                <div class="live-score" id="puntiLiveA">0</div>
-                <button type="button" id="btnPuntoA" class="btn-point" onclick="segnaPunto('A')">+ Punto Giocatore A</button>
-              </div>
-              <div class="live-box" id="boxLiveB">
-                <div class="live-player-header"><span class="live-player-name" id="nomeLiveB">Giocatore B</span><span class="serve-pill">🎾 Al servizio</span></div>
-                <div class="live-games-sub" id="gameLiveB">Game nel 1° set: 0</div>
-                <div class="live-score" id="puntiLiveB">0</div>
-                <button type="button" id="btnPuntoB" class="btn-point" onclick="segnaPunto('B')">+ Punto Giocatore B</button>
-              </div>
+              <div class="live-box serving" id="boxLiveA"><div class="live-player-header"><span class="live-player-name" id="nomeLiveA">Giocatore A</span><span class="serve-pill">🎾 Al servizio</span></div><div class="live-games-sub" id="gameLiveA">Game nel 1° set: 0</div><div class="live-score" id="puntiLiveA">0</div><button type="button" id="btnPuntoA" class="btn-point" onclick="segnaPunto('A')">+ Punto A</button></div>
+              <div class="live-box" id="boxLiveB"><div class="live-player-header"><span class="live-player-name" id="nomeLiveB">Giocatore B</span><span class="serve-pill">🎾 Al servizio</span></div><div class="live-games-sub" id="gameLiveB">Game nel 1° set: 0</div><div class="live-score" id="puntiLiveB">0</div><button type="button" id="btnPuntoB" class="btn-point" onclick="segnaPunto('B')">+ Punto B</button></div>
             </div>
             <div class="actions-form">
               <button type="button" class="btn-secondary" onclick="cambiaBattuta()">Cambia battuta</button>
@@ -604,62 +317,25 @@
           </div>
 
           <div class="card">
-            <div class="card-header">
-              <h3 id="titoloForm">Registra nuova partita</h3>
-              <span id="badgeModifica" class="editing-pill">Modalità modifica</span>
-            </div>
+            <div class="card-header"><h3 id="titoloForm">Registra nuova partita</h3><span id="badgeModifica" class="editing-pill">Modalità modifica</span></div>
             <form id="formPartita">
               <div class="row">
                 <div class="field"><label for="campionatoPartita">Campionato</label><select id="campionatoPartita" required></select></div>
                 <div class="field"><label for="dataPartita">Data</label><input type="date" id="dataPartita" required /></div>
-                <div class="field">
-                  <label for="categoriaAtp">Torneo / Tipologia partita</label>
-                  <select id="categoriaAtp" required>
-                    <option value="ATP 250">ATP 250 (1°: 250 pt · 2°: 165 pt)</option>
-                    <option value="ATP 500">ATP 500 (1°: 500 pt · 2°: 330 pt)</option>
-                    <optgroup label="ATP Masters 1000">
-                      <option value="Masters 1000 — Indian Wells Open">Masters 1000 — Indian Wells Open</option>
-                      <option value="Masters 1000 — Miami Open">Masters 1000 — Miami Open</option>
-                      <option value="Masters 1000 — Monte-Carlo Masters">Masters 1000 — Monte-Carlo Masters</option>
-                      <option value="Masters 1000 — Madrid Open">Masters 1000 — Madrid Open</option>
-                      <option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 — Internazionali d'Italia (Roma)</option>
-                      <option value="Masters 1000 — Canadian Open">Masters 1000 — Canadian Open</option>
-                      <option value="Masters 1000 — Cincinnati Open">Masters 1000 — Cincinnati Open</option>
-                      <option value="Masters 1000 — Shanghai Masters">Masters 1000 — Shanghai Masters</option>
-                      <option value="Masters 1000 — Paris Masters">Masters 1000 — Paris Masters</option>
-                    </optgroup>
-                    <optgroup label="Grande Slam">
-                      <option value="Grand Slam — Australian Open">Grand Slam — Australian Open</option>
-                      <option value="Grand Slam — Roland Garros">Grand Slam — Roland Garros</option>
-                      <option value="Grand Slam — Wimbledon">Grand Slam — Wimbledon</option>
-                      <option value="Grand Slam — US Open">Grand Slam — US Open</option>
-                    </optgroup>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="superficieCampo">Tipologia di campo</label>
-                  <select id="superficieCampo" required>
-                    <option value="Cemento">Cemento</option><option value="Erba">Erba</option><option value="Terra rossa">Terra rossa</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="maxSet">Set da giocare</label>
-                  <select id="maxSet" required><option value="3">3 set (2 su 3)</option><option value="1">1 set (partita secca)</option></select>
-                </div>
+                <div class="field"><label for="categoriaAtp">Torneo / Categoria</label><select id="categoriaAtp" required><option value="ATP 250">ATP 250</option><option value="ATP 500">ATP 500</option><option value="Masters 1000 — Internazionali d'Italia (Roma)">Masters 1000 — Roma</option><option value="Grand Slam — US Open">Grand Slam — US Open</option></select></div>
+                <div class="field"><label for="superficieCampo">Superficie</label><select id="superficieCampo" required><option value="Cemento">Cemento</option><option value="Erba">Erba</option><option value="Terra rossa">Terra rossa</option></select></div>
+                <div class="field"><label for="maxSet">Set</label><select id="maxSet" required><option value="3">3 set</option><option value="1">1 set</option></select></div>
               </div>
               <div class="row">
                 <div class="field"><label for="giocatoreA">Giocatore A</label><select id="giocatoreA" required></select></div>
                 <div class="field"><label for="giocatoreB">Giocatore B</label><select id="giocatoreB" required></select></div>
               </div>
               <div class="row">
-                <div class="set-box" id="boxSet1"><label>1° Set (A - B)</label><div class="set-inputs"><input type="number" id="set1A" min="0" max="15" required /><span class="sep">-</span><input type="number" id="set1B" min="0" max="15" required /></div></div>
-                <div class="set-box" id="boxSet2"><label>2° Set (A - B)</label><div class="set-inputs"><input type="number" id="set2A" min="0" max="7" required /><span class="sep">-</span><input type="number" id="set2B" min="0" max="7" required /></div></div>
-                <div class="set-box" id="boxSet3"><label>3° Set / Tie-break</label><div class="set-inputs"><input type="number" id="set3A" min="0" max="15" /><span class="sep">-</span><input type="number" id="set3B" min="0" max="15" /></div></div>
+                <div class="set-box" id="boxSet1"><label>1° Set</label><div class="set-inputs"><input type="number" id="set1A" min="0" max="15" required /><span class="sep">-</span><input type="number" id="set1B" min="0" max="15" required /></div></div>
+                <div class="set-box" id="boxSet2"><label>2° Set</label><div class="set-inputs"><input type="number" id="set2A" min="0" max="15" required /><span class="sep">-</span><input type="number" id="set2B" min="0" max="15" required /></div></div>
+                <div class="set-box" id="boxSet3"><label>3° Set</label><div class="set-inputs"><input type="number" id="set3A" min="0" max="15" /><span class="sep">-</span><input type="number" id="set3B" min="0" max="15" /></div></div>
               </div>
-              <div class="actions-form">
-                <button type="submit" id="btnSubmit" class="btn-primary">Salva partita</button>
-                <button type="button" id="btnAnnulla" class="btn-secondary" style="display:none;" onclick="annullaModifica()">Annulla</button>
-              </div>
+              <div class="actions-form"><button type="submit" id="btnSubmit" class="btn-primary">Salva partita</button><button type="button" id="btnAnnulla" class="btn-secondary" style="display:none;" onclick="annullaModifica()">Annulla</button></div>
               <div id="feedback" class="msg"></div>
             </form>
           </div>
@@ -667,20 +343,20 @@
 
         <!-- CLASSIFICA -->
         <section id="view-classifica" class="view-section">
-          <header class="header"><div><h1 id="titoloClassifica">Classifica ATP</h1><p>Graduatoria del campionato selezionato</p></div><span class="badge-rule">250 · 500 · 1000 · 2000</span></header>
+          <header class="header"><div><h1 id="titoloClassifica">Classifica ATP</h1><p>Graduatoria del campionato selezionato</p></div></header>
           <div class="card"><div class="table-wrap"><table><thead><tr><th>Pos.</th><th>Giocatore</th><th>Punti ATP</th><th>Vittorie</th><th>Partite</th><th>% Vittorie</th></tr></thead><tbody id="tabellaClassifica"></tbody></table></div></div>
         </section>
 
         <!-- ANAGRAFICA -->
         <section id="view-anagrafica" class="view-section">
-          <header class="header"><div><h1>Anagrafica giocatori</h1><p>Anagrafica condivisa tra tutti i campionati</p></div></header>
+          <header class="header"><div><h1>Anagrafica giocatori</h1><p>Condivisa tra tutti i campionati</p></div></header>
           <div class="card">
-            <div class="card-header"><h3 id="titoloFormGiocatore">Aggiungi nuovo giocatore</h3><span id="badgeModificaGiocatore" class="editing-pill">Modifica giocatore</span></div>
+            <div class="card-header"><h3 id="titoloFormGiocatore">Aggiungi nuovo giocatore</h3><span id="badgeModificaGiocatore" class="editing-pill">Modifica</span></div>
             <form id="formGiocatore">
               <div class="row">
-                <div class="field"><label for="nomeGiocatore">Nome</label><input type="text" id="nomeGiocatore" maxlength="60" required /></div>
-                <div class="field"><label for="cognomeGiocatore">Cognome</label><input type="text" id="cognomeGiocatore" maxlength="60" required /></div>
-                <div class="field"><label for="noteGiocatore">Note</label><input type="text" id="noteGiocatore" maxlength="300" /></div>
+                <div class="field"><label for="nomeGiocatore">Nome</label><input type="text" id="nomeGiocatore" required /></div>
+                <div class="field"><label for="cognomeGiocatore">Cognome</label><input type="text" id="cognomeGiocatore" required /></div>
+                <div class="field"><label for="noteGiocatore">Note</label><input type="text" id="noteGiocatore" /></div>
               </div>
               <div class="actions-form"><button type="submit" id="btnSubmitGiocatore" class="btn-primary">Aggiungi giocatore</button><button type="button" id="btnAnnullaGiocatore" class="btn-secondary" style="display:none;" onclick="annullaModificaGiocatore()">Annulla</button></div>
               <div id="feedbackGiocatore" class="msg"></div>
@@ -691,14 +367,27 @@
 
         <!-- STATISTICHE -->
         <section id="view-statistiche" class="view-section">
-          <header class="header"><div><h1 id="titoloStatistiche">Statistiche giocatori</h1><p>Rendimento nel campionato selezionato</p></div></header>
+          <header class="header"><div><h1 id="titoloStatistiche">Statistiche giocatori</h1></div></header>
           <div class="card"><div class="table-wrap"><table><thead><tr><th>Giocatore</th><th>Partite (V / G)</th><th>% Vittorie</th><th>Set (V - P)</th><th>Game (V - P)</th><th>Punti ATP</th></tr></thead><tbody id="tabellaStatistiche"></tbody></table></div></div>
         </section>
 
         <!-- STORICO -->
         <section id="view-storico" class="view-section">
-          <header class="header"><div><h1 id="titoloStorico">Storico partite</h1><p>Sfide registrate nel campionato selezionato</p></div></header>
-          <div class="card"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Torneo / Categoria</th><th>Campo</th><th>Sfida</th><th>Punteggio Set</th><th>Vincitore (1°)</th><th>Punti</th><th>Azioni</th></tr></thead><tbody id="tabellaPartite"></tbody></table></div></div>
+          <header class="header"><div><h1 id="titoloStorico">Storico partite</h1></div></header>
+          <div class="card">
+            <div class="card-header" style="gap:0.75rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <h3 style="margin:0;">Elenco partite</h3>
+                <span id="badgeCampioniStorico" class="winner-badge" style="display:none;"></span>
+              </div>
+              <select id="filtroTipoPartite" onchange="renderTabellaPartite()" style="padding:0.35rem 0.6rem;font-size:0.85rem;">
+                <option value="tutte">Tutte le partite</option>
+                <option value="singole">Solo sfide singole</option>
+                <option value="tornei">Solo match di torneo</option>
+              </select>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Data</th><th>Torneo / Categoria</th><th>Campo</th><th>Sfida</th><th>Punteggio Set</th><th>Vincitore</th><th>Punti</th><th>Azioni</th></tr></thead><tbody id="tabellaPartite"></tbody></table></div>
+          </div>
         </section>
       </div>
     </main>
@@ -719,156 +408,66 @@
     const selectCampionatoSidebar = document.getElementById("selectCampionatoSidebar");
     const selectCampionatoTop = document.getElementById("selectCampionatoTop");
     const selectCampionatoPartita = document.getElementById("campionatoPartita");
-
-    const formCampionato = document.getElementById("formCampionato");
-    const titoloFormCampionato = document.getElementById("titoloFormCampionato");
-    const badgeModificaCampionato = document.getElementById("badgeModificaCampionato");
-    const btnSubmitCampionato = document.getElementById("btnSubmitCampionato");
-    const btnAnnullaCampionato = document.getElementById("btnAnnullaCampionato");
-    const feedbackCampionato = document.getElementById("feedbackCampionato");
-    const tabellaCampionati = document.getElementById("tabellaCampionati");
-
     const netAlert = document.getElementById("netAlert");
-    const formGiocatore = document.getElementById("formGiocatore");
-    const titoloFormGiocatore = document.getElementById("titoloFormGiocatore");
-    const badgeModificaGiocatore = document.getElementById("badgeModificaGiocatore");
-    const btnSubmitGiocatore = document.getElementById("btnSubmitGiocatore");
-    const btnAnnullaGiocatore = document.getElementById("btnAnnullaGiocatore");
-    const feedbackGiocatore = document.getElementById("feedbackGiocatore");
-    const tabellaGiocatori = document.getElementById("tabellaGiocatori");
-    const tabellaClassifica = document.getElementById("tabellaClassifica");
-    const tabellaUltimePartite = document.getElementById("tabellaUltimePartite");
-
-    const selectCategoriaAtp = document.getElementById("categoriaAtp");
-    const selectSuperficie = document.getElementById("superficieCampo");
-    const selectMaxSet = document.getElementById("maxSet");
-    const selectA = document.getElementById("giocatoreA");
-    const selectB = document.getElementById("giocatoreB");
-
-    const liveSetsStrip = document.getElementById("liveSetsStrip");
-    const riepilogoSetVinti = document.getElementById("riepilogoSetVinti");
-    const ultimoEventoLive = document.getElementById("ultimoEventoLive");
-    const selectPrimaBattuta = document.getElementById("selectPrimaBattuta");
-    const selectBattitore = document.getElementById("selectBattitore");
-    const boxLiveA = document.getElementById("boxLiveA");
-    const boxLiveB = document.getElementById("boxLiveB");
-    const gameLiveAEl = document.getElementById("gameLiveA");
-    const gameLiveBEl = document.getElementById("gameLiveB");
-    const puntiLiveAEl = document.getElementById("puntiLiveA");
-    const puntiLiveBEl = document.getElementById("puntiLiveB");
-    const statoGameBadge = document.getElementById("statoGameBadge");
-    const btnPuntoA = document.getElementById("btnPuntoA");
-    const btnPuntoB = document.getElementById("btnPuntoB");
-
-    const boxSet2 = document.getElementById("boxSet2");
-    const boxSet3 = document.getElementById("boxSet3");
-    const set2A = document.getElementById("set2A");
-    const set2B = document.getElementById("set2B");
-    const set3A = document.getElementById("set3A");
-    const set3B = document.getElementById("set3B");
-
-    const form = document.getElementById("formPartita");
     const tbody = document.getElementById("tabellaPartite");
     const statsBody = document.getElementById("tabellaStatistiche");
-    const feedback = document.getElementById("feedback");
-    const titoloForm = document.getElementById("titoloForm");
-    const badgeModifica = document.getElementById("badgeModifica");
-    const btnSubmit = document.getElementById("btnSubmit");
-    const btnAnnulla = document.getElementById("btnAnnulla");
+    const selectA = document.getElementById("giocatoreA");
+    const selectB = document.getElementById("giocatoreB");
+    const selectMaxSet = document.getElementById("maxSet");
+    const selectCategoriaAtp = document.getElementById("categoriaAtp");
+    const selectSuperficie = document.getElementById("superficieCampo");
 
-    let campionatiCache = [];
-    let campionatoAttivoId = null;
-    let giocatoriCache = [];
-    let partiteCache = [];
-    let torneiCache = [];
-    let ospitiTorneo = [];
-    let torneoSelezionatoId = null;
-    let editingId = null;
-    let editingGiocatoreId = null;
-    let editingCampionatoId = null;
+    let campionatiCache = [], campionatoAttivoId = null, giocatoriCache = [], partiteCache = [], torneiCache = [], ospitiTorneo = [], torneoSelezionatoId = null;
+    let editingId = null, editingGiocatoreId = null, editingCampionatoId = null, torneoLiveContext = null;
 
-    const NOMI_SEZIONI = {
-      home: "Panoramica",
-      campionati: "Campionati",
-      tornei: "Modalità Torneo",
-      "nuova-partita": "Nuova partita & Live",
-      classifica: "Classifica ATP",
-      anagrafica: "Anagrafica giocatori",
-      statistiche: "Statistiche",
-      storico: "Storico partite"
-    };
-
+    const NOMI_SEZIONI = { home: "Panoramica", campionati: "Campionati", tornei: "Modalità Torneo", "nuova-partita": "Nuova partita & Live", classifica: "Classifica ATP", anagrafica: "Anagrafica giocatori", statistiche: "Statistiche", storico: "Storico partite" };
     function apriMenuLaterale() { sidebar.classList.add("open"); sidebarBackdrop.classList.add("show"); }
     function chiudiMenuLaterale() { sidebar.classList.remove("open"); sidebarBackdrop.classList.remove("show"); }
-    function apriSezione(viewId) {
-      document.querySelectorAll(".view-section").forEach(sec => sec.classList.toggle("active", sec.id === `view-${viewId}`));
-      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewId));
-      mobileCurrentTitle.textContent = NOMI_SEZIONI[viewId] || "Sfide Tennis";
+    function apriSezione(id) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === `view-${id}`));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      mobileCurrentTitle.textContent = NOMI_SEZIONI[id] || "Sfide Tennis";
       chiudiMenuLaterale();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
-    function escapaHtml(testo) {
-      const div = document.createElement("div");
-      div.textContent = testo ?? "";
-      return div.innerHTML;
-    }
-
-    function mostraAvvisoRete(msg) { netAlert.textContent = msg; netAlert.classList.add("show"); }
+    function escapaHtml(t) { const d = document.createElement("div"); d.textContent = t ?? ""; return d.innerHTML; }
+    function mostraAvvisoRete(m) { netAlert.textContent = m; netAlert.classList.add("show"); }
     function nascondiAvvisoRete() { netAlert.textContent = ""; netAlert.classList.remove("show"); }
-
     function badgeCategoria(cat) {
-      const val = cat || "ATP 250";
+      const v = cat || "ATP 250";
       let cls = "cat-pill";
-      if (val.startsWith("Grand Slam")) cls += " cat-slam";
-      else if (val.startsWith("Masters 1000") || val === "ATP 1000") cls += " cat-masters";
-      return `<span class="${cls}">${escapaHtml(val)}</span>`;
+      if (v.startsWith("Grand Slam")) cls += " cat-slam";
+      else if (v.startsWith("Masters 1000")) cls += " cat-masters";
+      return `<span class="${cls}">${escapaHtml(v)}</span>`;
     }
-
-    function badgeSuperficie(superficie) {
-      const val = superficie || "Cemento";
-      let cls = "surf-cemento";
-      if (val === "Erba") cls = "surf-erba";
-      else if (val === "Terra rossa") cls = "surf-terra";
-      return `<span class="surf-pill ${cls}">${escapaHtml(val)}</span>`;
+    function badgeSuperficie(s) {
+      const v = s || "Cemento";
+      const cls = v === "Erba" ? "surf-erba" : (v === "Terra rossa" ? "surf-terra" : "surf-cemento");
+      return `<span class="surf-pill ${cls}">${escapaHtml(v)}</span>`;
     }
 
     // CAMPIONATI
     function getCampionatoAttivo() { return campionatiCache.find(c => c.id === campionatoAttivoId) || campionatiCache[0] || null; }
-
-    function aggiornaIntestazioniCampionato() {
-      const camp = getCampionatoAttivo();
-      const nomeCamp = camp ? camp.nome : "Campionato Generale";
-      const descCamp = camp && camp.descrizione ? camp.descrizione : "Classifica e storico partite del campionato attivo";
-      document.getElementById("titoloHomeCampionato").textContent = nomeCamp;
-      document.getElementById("sottotitoloHomeCampionato").textContent = descCamp;
-      document.getElementById("sottotitoloNuovaPartita").textContent = `Campionato: ${nomeCamp}`;
-      document.getElementById("titoloClassifica").textContent = `Classifica ATP — ${nomeCamp}`;
-      document.getElementById("titoloStatistiche").textContent = `Statistiche — ${nomeCamp}`;
-      document.getElementById("titoloStorico").textContent = `Storico partite — ${nomeCamp}`;
-    }
-
     function popolaSelectCampionati() {
-      if (!campionatiCache.length) {
-        const vuoto = `<option value="">Nessun campionato</option>`;
-        selectCampionatoSidebar.innerHTML = vuoto; selectCampionatoTop.innerHTML = vuoto; selectCampionatoPartita.innerHTML = vuoto;
-        return;
-      }
-      const optionsHtml = campionatiCache.map(c => `<option value="${c.id}">${escapaHtml(c.nome)}</option>`).join("");
-      selectCampionatoSidebar.innerHTML = optionsHtml; selectCampionatoTop.innerHTML = optionsHtml; selectCampionatoPartita.innerHTML = optionsHtml;
-
-      const salvatoId = parseInt(localStorage.getItem(STORAGE_KEY_CAMPIONATO) || "", 10);
+      if (!campionatiCache.length) return;
+      const html = campionatiCache.map(c => `<option value="${c.id}">${escapaHtml(c.nome)}</option>`).join("");
+      selectCampionatoSidebar.innerHTML = html; selectCampionatoTop.innerHTML = html; selectCampionatoPartita.innerHTML = html;
+      const saved = parseInt(localStorage.getItem(STORAGE_KEY_CAMPIONATO) || "", 10);
       if (!(campionatoAttivoId && campionatiCache.some(c => c.id === campionatoAttivoId))) {
-        campionatoAttivoId = (salvatoId && campionatiCache.some(c => c.id === salvatoId)) ? salvatoId : campionatiCache[0].id;
+        campionatoAttivoId = (saved && campionatiCache.some(c => c.id === saved)) ? saved : campionatiCache[0].id;
       }
-      const valStr = String(campionatoAttivoId);
-      selectCampionatoSidebar.value = valStr; selectCampionatoTop.value = valStr;
-      if (editingId === null) selectCampionatoPartita.value = valStr;
-      aggiornaIntestazioniCampionato();
+      selectCampionatoSidebar.value = selectCampionatoTop.value = String(campionatoAttivoId);
+      if (editingId === null) selectCampionatoPartita.value = String(campionatoAttivoId);
+      const camp = getCampionatoAttivo();
+      document.getElementById("titoloHomeCampionato").textContent = camp.nome;
+      document.getElementById("sottotitoloHomeCampionato").textContent = camp.descrizione || "Classifica e storico partite";
+      document.getElementById("sottotitoloNuovaPartita").textContent = `Campionato: ${camp.nome}`;
+      document.getElementById("titoloClassifica").textContent = `Classifica ATP — ${camp.nome}`;
+      document.getElementById("titoloStatistiche").textContent = `Statistiche — ${camp.nome}`;
+      document.getElementById("titoloStorico").textContent = `Storico partite — ${camp.nome}`;
     }
-
-    async function cambiaCampionatoAttivo(nuovoIdStr) {
-      const id = parseInt(nuovoIdStr, 10);
+    async function cambiaCampionatoAttivo(idStr) {
+      const id = parseInt(idStr, 10);
       if (!id || id === campionatoAttivoId) return;
       campionatoAttivoId = id;
       localStorage.setItem(STORAGE_KEY_CAMPIONATO, String(id));
@@ -876,594 +475,384 @@
       renderTabellaCampionati();
       await Promise.all([caricaPartite(), caricaTornei()]);
     }
-
     function renderTabellaCampionati() {
-      if (!campionatiCache.length) { tabellaCampionati.innerHTML = `<tr><td colspan="5">Nessun campionato.</td></tr>`; return; }
-      tabellaCampionati.innerHTML = campionatiCache.map(c => {
-        const isAttivo = c.id === campionatoAttivoId;
-        return `<tr>
-          <td><strong>${escapaHtml(c.nome)}</strong>${isAttivo ? ` <span class="winner-badge">Attivo</span>` : ""}</td>
-          <td>${c.descrizione ? escapaHtml(c.descrizione) : `<span class="note-muted">—</span>`}</td>
-          <td><span class="pts-pill">${c.numero_partite}</span></td>
-          <td>${escapaHtml(c.data_creazione)}</td>
-          <td>
-            ${!isAttivo ? `<button type="button" class="btn-secondary" style="font-size:0.78rem;padding:0.38rem 0.65rem;margin-right:0.35rem;" onclick="cambiaCampionatoAttivo('${c.id}')">Seleziona</button>` : ""}
-            <button type="button" class="btn-edit" onclick="iniziaModificaCampionato(${c.id})">Modifica</button>
-            <button type="button" class="btn-del" onclick="eliminaCampionato(${c.id})">Elimina</button>
-          </td>
-        </tr>`;
-      }).join("");
+      document.getElementById("tabellaCampionati").innerHTML = campionatiCache.map(c => `<tr>
+        <td><strong>${escapaHtml(c.nome)}</strong>${c.id === campionatoAttivoId ? ` <span class="winner-badge">Attivo</span>` : ""}</td>
+        <td>${c.descrizione ? escapaHtml(c.descrizione) : `<span class="note-muted">—</span>`}</td>
+        <td><span class="pts-pill">${c.numero_partite}</span></td>
+        <td>${escapaHtml(c.data_creazione)}</td>
+        <td>
+          ${c.id !== campionatoAttivoId ? `<button type="button" class="btn-secondary" style="font-size:0.78rem;padding:0.38rem 0.65rem;margin-right:0.35rem;" onclick="cambiaCampionatoAttivo('${c.id}')">Seleziona</button>` : ""}
+          <button type="button" class="btn-edit" onclick="iniziaModificaCampionato(${c.id})">Modifica</button>
+          <button type="button" class="btn-del" onclick="eliminaCampionato(${c.id})">Elimina</button>
+        </td>
+      </tr>`).join("");
     }
-
-    function resettaFormCampionato(svuota = false) {
-      editingCampionatoId = null;
-      titoloFormCampionato.textContent = "Crea nuovo campionato";
-      badgeModificaCampionato.classList.remove("active");
-      btnSubmitCampionato.textContent = "Crea campionato";
-      btnAnnullaCampionato.style.display = "none";
-      document.getElementById("nomeCampionato").value = "";
-      document.getElementById("descrizioneCampionato").value = "";
-      if (svuota) feedbackCampionato.textContent = "";
-    }
-    function annullaModificaCampionato() { resettaFormCampionato(true); }
     function iniziaModificaCampionato(id) {
-      const c = campionatiCache.find(x => x.id === id);
-      if (!c) return;
+      const c = campionatiCache.find(x => x.id === id); if (!c) return;
       editingCampionatoId = c.id;
       document.getElementById("nomeCampionato").value = c.nome;
       document.getElementById("descrizioneCampionato").value = c.descrizione || "";
-      titoloFormCampionato.textContent = `Modifica campionato: ${c.nome}`;
-      badgeModificaCampionato.classList.add("active");
-      btnSubmitCampionato.textContent = "Salva modifiche";
-      btnAnnullaCampionato.style.display = "inline-block";
+      document.getElementById("titoloFormCampionato").textContent = `Modifica: ${c.nome}`;
+      document.getElementById("badgeModificaCampionato").classList.add("active");
+      document.getElementById("btnSubmitCampionato").textContent = "Salva modifiche";
+      document.getElementById("btnAnnullaCampionato").style.display = "inline-block";
       apriSezione("campionati");
     }
-
+    function annullaModificaCampionato() {
+      editingCampionatoId = null;
+      document.getElementById("nomeCampionato").value = ""; document.getElementById("descrizioneCampionato").value = "";
+      document.getElementById("titoloFormCampionato").textContent = "Crea nuovo campionato";
+      document.getElementById("badgeModificaCampionato").classList.remove("active");
+      document.getElementById("btnSubmitCampionato").textContent = "Crea campionato";
+      document.getElementById("btnAnnullaCampionato").style.display = "none";
+    }
     async function caricaCampionati() {
-      try {
-        const res = await fetch(CHAMPIONSHIPS_URL);
-        if (!res.ok) throw new Error();
-        campionatiCache = await res.json();
-        popolaSelectCampionati();
-        renderTabellaCampionati();
-      } catch (_) {
-        tabellaCampionati.innerHTML = `<tr><td colspan="5">Impossibile caricare i campionati.</td></tr>`;
-      }
+      const res = await fetch(CHAMPIONSHIPS_URL); if (!res.ok) return;
+      campionatiCache = await res.json(); popolaSelectCampionati(); renderTabellaCampionati();
     }
-
-    formCampionato.addEventListener("submit", async (e) => {
+    document.getElementById("formCampionato").addEventListener("submit", async e => {
       e.preventDefault();
-      const payload = {
-        nome: document.getElementById("nomeCampionato").value.trim(),
-        descrizione: document.getElementById("descrizioneCampionato").value.trim() || null
-      };
+      const payload = { nome: document.getElementById("nomeCampionato").value.trim(), descrizione: document.getElementById("descrizioneCampionato").value.trim() || null };
       const isEdit = editingCampionatoId !== null;
-      const res = await fetch(isEdit ? `${CHAMPIONSHIPS_URL}/${editingCampionatoId}` : CHAMPIONSHIPS_URL, {
-        method: isEdit ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        feedbackCampionato.textContent = err.detail || "Errore salvataggio.";
-        feedbackCampionato.className = "msg err";
-        return;
-      }
-      const salvato = await res.json();
-      resettaFormCampionato(false);
-      if (!isEdit) { campionatoAttivoId = salvato.id; localStorage.setItem(STORAGE_KEY_CAMPIONATO, String(salvato.id)); }
-      feedbackCampionato.textContent = "Salvato!";
-      feedbackCampionato.className = "msg ok";
-      await caricaCampionati();
-      await caricaPartite();
+      const res = await fetch(isEdit ? `${CHAMPIONSHIPS_URL}/${editingCampionatoId}` : CHAMPIONSHIPS_URL, { method: isEdit ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (res.ok) { const salvato = await res.json(); annullaModificaCampionato(); if (!isEdit) { campionatoAttivoId = salvato.id; localStorage.setItem(STORAGE_KEY_CAMPIONATO, String(salvato.id)); } await caricaCampionati(); await caricaPartite(); }
     });
-
     async function rinominaCampionatoAttivoRapido() {
-      const camp = getCampionatoAttivo();
-      if (!camp) return;
-      const nuovo = prompt("Nuovo nome campionato:", camp.nome);
-      if (!nuovo || !nuovo.trim() || nuovo.trim() === camp.nome) return;
-      const res = await fetch(`${CHAMPIONSHIPS_URL}/${camp.id}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome: nuovo.trim(), descrizione: camp.descrizione || null })
-      });
-      if (res.ok) await caricaCampionati();
+      const camp = getCampionatoAttivo(); if (!camp) return;
+      const n = prompt("Nuovo nome campionato:", camp.nome);
+      if (!n || !n.trim() || n.trim() === camp.nome) return;
+      await fetch(`${CHAMPIONSHIPS_URL}/${camp.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome: n.trim(), descrizione: camp.descrizione || null }) });
+      await caricaCampionati();
     }
-
     async function eliminaCampionato(id) {
       if (!confirm("Eliminare questo campionato e le sue partite?")) return;
       const res = await fetch(`${CHAMPIONSHIPS_URL}/${id}`, { method: "DELETE" });
-      if (!res.ok) { const err = await res.json().catch(() => ({})); alert(err.detail || "Errore."); return; }
-      if (campionatoAttivoId === id) { campionatoAttivoId = null; localStorage.removeItem(STORAGE_KEY_CAMPIONATO); }
-      await caricaCampionati();
-      await Promise.all([caricaPartite(), caricaTornei()]);
+      if (res.ok) { if (campionatoAttivoId === id) { campionatoAttivoId = null; localStorage.removeItem(STORAGE_KEY_CAMPIONATO); } await caricaCampionati(); await Promise.all([caricaPartite(), caricaTornei()]); }
     }
 
     // TORNEI
+    function calcolaScalaPuntiPreview(categoria) {
+      const map = { "Grand Slam — US Open": 2000, "Masters 1000 — Internazionali d'Italia (Roma)": 1000, "ATP 500": 500, "ATP 250": 250 };
+      const base = map[categoria] || 2000;
+      return [["1° Vincitore", base], ["2° Finalista", Math.round(base*0.6)], ["Semifinali", Math.round(base*0.36)], ["Quarti", Math.round(base*0.18)], ["Ottavi", Math.round(base*0.09)]];
+    }
+    function renderAnteprimaPuntiTorneo() {
+      const box = document.getElementById("anteprimaPuntiTorneo");
+      const sel = document.getElementById("categoriaTorneo");
+      if (!box || !sel) return;
+      box.innerHTML = calcolaScalaPuntiPreview(sel.value).map(([l, pt]) => `<span class="set-chip">${escapaHtml(l)}: <strong>${pt} pt</strong></span>`).join("");
+    }
     function renderCheckGiocatoriTorneo() {
-      const box = document.getElementById("listaCheckGiocatoriTorneo");
-      if (!box) return;
-      box.innerHTML = giocatoriCache.map(g => `
-        <label style="display:flex;align-items:center;gap:0.4rem;margin:0;cursor:pointer;">
-          <input type="checkbox" class="chk-torneo-player" value="${escapaHtml(g.nome_completo)}" onchange="aggiornaContatoreTorneo()" />
-          <span>${escapaHtml(g.nome_completo)}</span>
-        </label>
-      `).join("");
+      const box = document.getElementById("listaCheckGiocatoriTorneo"); if (!box) return;
+      box.innerHTML = giocatoriCache.map(g => `<label style="display:flex;align-items:center;gap:0.4rem;margin:0;cursor:pointer;"><input type="checkbox" class="chk-torneo-player" value="${escapaHtml(g.nome_completo)}" onchange="aggiornaContatoreTorneo()" /><span>${escapaHtml(g.nome_completo)}</span></label>`).join("");
       aggiornaContatoreTorneo();
     }
-
-    function aggiungiOspiteTorneo() {
-      const inp = document.getElementById("ospiteNome");
-      const nome = inp.value.trim();
-      if (!nome) return;
-      if (!ospitiTorneo.includes(nome)) ospitiTorneo.push(nome);
-      inp.value = "";
-      renderOspitiTorneo();
-      aggiornaContatoreTorneo();
-    }
-
+    function aggiungiOspiteTorneo() { const inp = document.getElementById("ospiteNome"); const n = inp.value.trim(); if (!n) return; if (!ospitiTorneo.includes(n)) ospitiTorneo.push(n); inp.value = ""; renderOspitiTorneo(); aggiornaContatoreTorneo(); }
     function rimuoviOspiteTorneo(i) { ospitiTorneo.splice(i, 1); renderOspitiTorneo(); aggiornaContatoreTorneo(); }
-
-    function renderOspitiTorneo() {
-      const box = document.getElementById("pillOspitiTorneo");
-      if (!box) return;
-      box.innerHTML = ospitiTorneo.map((n, i) => `
-        <span class="set-chip">Ospite: ${escapaHtml(n)} <button type="button" style="background:none;padding:0;color:var(--danger);" onclick="rimuoviOspiteTorneo(${i})">✕</button></span>
-      `).join("");
-    }
-
-    function aggiornaContatoreTorneo() {
-      const checked = document.querySelectorAll(".chk-torneo-player:checked").length;
-      const el = document.getElementById("contatoreTorneo");
-      if (el) el.textContent = String(checked + ospitiTorneo.length);
-    }
+    function renderOspitiTorneo() { document.getElementById("pillOspitiTorneo").innerHTML = ospitiTorneo.map((n, i) => `<span class="set-chip">Ospite: ${escapaHtml(n)} <button type="button" style="background:none;padding:0;color:var(--danger);" onclick="rimuoviOspiteTorneo(${i})">✕</button></span>`).join(""); }
+    function aggiornaContatoreTorneo() { document.getElementById("contatoreTorneo").textContent = String(document.querySelectorAll(".chk-torneo-player:checked").length + ospitiTorneo.length); }
+    function nomeTurno(rIdx, total) { const d = total - 1 - rIdx; return d === 0 ? "Finale" : d === 1 ? "Semifinali" : d === 2 ? "Quarti" : d === 3 ? "Ottavi" : `Turno ${rIdx+1}`; }
 
     async function caricaTornei() {
-      try {
-        const query = campionatoAttivoId ? `?campionato_id=${campionatoAttivoId}` : "";
-        const res = await fetch(`${TOURNAMENTS_URL}${query}`);
-        if (!res.ok) return;
-        torneiCache = await res.json();
-        const sel = document.getElementById("selectTorneoSalvato");
-        if (!torneiCache.length) {
-          sel.innerHTML = `<option value="">Nessun torneo</option>`;
-          document.getElementById("infoTorneoCorrente").textContent = "Crea un torneo qui sopra per generare il tabellone.";
-          document.getElementById("bracketConvergente").innerHTML = "";
-          return;
-        }
-        sel.innerHTML = torneiCache.map(t => `<option value="${t.id}">${escapaHtml(t.nome)} (${t.formato} · ${t.stato})</option>`).join("");
-        const attivo = torneiCache.find(t => t.id === torneoSelezionatoId) || torneiCache[0];
-        torneoSelezionatoId = attivo.id;
-        sel.value = String(attivo.id);
-        renderBracketConvergente(attivo);
-      } catch (_) {}
+      const q = campionatoAttivoId ? `?campionato_id=${campionatoAttivoId}` : "";
+      const res = await fetch(`${TOURNAMENTS_URL}${q}`); if (!res.ok) return;
+      torneiCache = await res.json();
+      const sel = document.getElementById("selectTorneoSalvato");
+      if (!torneiCache.length) { sel.innerHTML = `<option value="">Nessun torneo</option>`; document.getElementById("infoTorneoCorrente").textContent = "Crea un torneo per generare il tabellone."; document.getElementById("bracketConvergente").innerHTML = ""; renderTabellaPartite(); return; }
+      sel.innerHTML = torneiCache.map(t => `<option value="${t.id}">${escapaHtml(t.nome)} (${t.formato} · ${t.stato})</option>`).join("");
+      const attivo = torneiCache.find(t => t.id === torneoSelezionatoId) || torneiCache[0];
+      torneoSelezionatoId = attivo.id; sel.value = String(attivo.id);
+      renderBracketConvergente(attivo);
+      renderTabellaPartite();
     }
-
-    function caricaBracketSelezionato(idStr) {
-      const t = torneiCache.find(x => String(x.id) === String(idStr));
-      if (t) { torneoSelezionatoId = t.id; renderBracketConvergente(t); }
-    }
-
-    function nomeTurno(rIdx, totalRounds) {
-      const dist = totalRounds - 1 - rIdx;
-      if (dist === 0) return "Finale";
-      if (dist === 1) return "Semifinali";
-      if (dist === 2) return "Quarti";
-      if (dist === 3) return "Ottavi";
-      return `Turno ${rIdx + 1}`;
-    }
+    function caricaBracketSelezionato(idStr) { const t = torneiCache.find(x => String(x.id) === String(idStr)); if (t) { torneoSelezionatoId = t.id; renderBracketConvergente(t); } }
 
     function renderBracketConvergente(torneo) {
       const container = document.getElementById("bracketConvergente");
-      const info = document.getElementById("infoTorneoCorrente");
-      if (!container || !torneo?.bracket?.length) return;
-
       const rounds = torneo.bracket;
       const campione = rounds[rounds.length - 1][0]?.vincitore;
-      info.textContent = `${torneo.nome} · ${torneo.categoria_atp} · ${torneo.superficie} · Stato: ${torneo.stato}${campione ? ` · Campione: ${campione}` : ""}`;
-
-      const leftCols = [];
-      const rightCols = [];
+      document.getElementById("infoTorneoCorrente").textContent = `${torneo.nome} · ${torneo.categoria_atp} · ${torneo.superficie} · Stato: ${torneo.stato}${campione ? ` · Campione: ${campione}` : ""}`;
+      const leftCols = [], rightCols = [];
       rounds.forEach((matches, rIdx) => {
         if (rIdx === rounds.length - 1) return;
         const half = Math.ceil(matches.length / 2);
         leftCols.push({ title: nomeTurno(rIdx, rounds.length), items: matches.slice(0, half).map((m, mIdx) => ({ m, mIdx, rIdx })) });
         rightCols.unshift({ title: nomeTurno(rIdx, rounds.length), items: matches.slice(half).map((m, i) => ({ m, mIdx: half + i, rIdx })) });
       });
-
       const renderMatch = (torneoId, rIdx, mIdx, m) => {
-        const canPick = m.giocatore_a && m.giocatore_b && !m.completato;
         const pA = m.giocatore_a ? `${m.seed_a ? `<span class="seed-tag">#${m.seed_a}</span> ` : ""}${escapaHtml(m.giocatore_a)}` : `<span class="note-muted">BYE</span>`;
         const pB = m.giocatore_b ? `${m.seed_b ? `<span class="seed-tag">#${m.seed_b}</span> ` : ""}${escapaHtml(m.giocatore_b)}` : `<span class="note-muted">BYE</span>`;
-        return `
-          <div class="bracket-match">
-            <div class="bracket-player ${m.vincitore === m.giocatore_a ? "win" : ""}"><span>${pA}</span></div>
-            <div class="bracket-player ${m.vincitore === m.giocatore_b ? "win" : ""}"><span>${pB}</span></div>
-            <div style="font-size:0.72rem;color:var(--muted);margin-top:0.25rem;">${m.punteggio ? escapaHtml(m.punteggio) : (m.completato ? `Vincitore: ${escapaHtml(m.vincitore)}` : "Da giocare")}</div>
-            ${canPick ? `<div style="display:flex;gap:0.25rem;margin-top:0.35rem;">
-              <button type="button" class="btn-edit" onclick="segnaVincitoreTorneo(${torneoId},${rIdx},${mIdx},${JSON.stringify(m.giocatore_a)})">Vince A</button>
-              <button type="button" class="btn-edit" onclick="segnaVincitoreTorneo(${torneoId},${rIdx},${mIdx},${JSON.stringify(m.giocatore_b)})">Vince B</button>
-            </div>` : ""}
-          </div>
-        `;
+        const actions = (m.giocatore_a && m.giocatore_b) ? `<div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.35rem;"><button type="button" class="btn-primary" style="font-size:0.76rem;padding:0.35rem 0.6rem;" onclick="giocaMatchTorneoLive(${torneoId},${rIdx},${mIdx})">🎾 Gioca live</button><button type="button" class="btn-edit" onclick="apriModificaMatchTorneo(${torneoId},${rIdx},${mIdx})">${m.completato ? "Modifica risultato" : "Salva risultato"}</button></div>` : "";
+        return `<div class="bracket-match"><div class="bracket-player ${m.vincitore === m.giocatore_a ? "win" : ""}"><span>${pA}</span></div><div class="bracket-player ${m.vincitore === m.giocatore_b ? "win" : ""}"><span>${pB}</span></div><div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem;">${m.punteggio ? escapaHtml(m.punteggio) : (m.completato ? `Vincitore: ${escapaHtml(m.vincitore)}` : "Da giocare")}</div>${actions}</div>`;
       };
-
-      const finale = rounds[rounds.length - 1][0];
-      const finalCol = `<div><div class="bracket-col-title">Finale</div><div class="bracket-final">${renderMatch(torneo.id, rounds.length - 1, 0, finale)}</div></div>`;
-
+      const finalCol = `<div><div class="bracket-col-title">Finale</div><div class="bracket-final">${renderMatch(torneo.id, rounds.length - 1, 0, rounds[rounds.length - 1][0])}</div></div>`;
       container.style.gridTemplateColumns = `repeat(${leftCols.length + 1 + rightCols.length}, minmax(175px, 1fr))`;
-      container.innerHTML = [
-        ...leftCols.map(col => `<div><div class="bracket-col-title">${col.title}</div>${col.items.map(x => renderMatch(torneo.id, x.rIdx, x.mIdx, x.m)).join("")}</div>`),
-        finalCol,
-        ...rightCols.map(col => `<div><div class="bracket-col-title">${col.title}</div>${col.items.map(x => renderMatch(torneo.id, x.rIdx, x.mIdx, x.m)).join("")}</div>`)
-      ].join("");
+      container.innerHTML = [...leftCols.map(c => `<div><div class="bracket-col-title">${c.title}</div>${c.items.map(x => renderMatch(torneo.id, x.rIdx, x.mIdx, x.m)).join("")}</div>`), finalCol, ...rightCols.map(c => `<div><div class="bracket-col-title">${c.title}</div>${c.items.map(x => renderMatch(torneo.id, x.rIdx, x.mIdx, x.m)).join("")}</div>`)].join("");
     }
 
-    async function segnaVincitoreTorneo(torneoId, turnoIndex, matchIndex, vincitore) {
-      const punteggio = prompt("Punteggio match (es. 6-4 6-3):", "") ?? "";
-      const res = await fetch(`${TOURNAMENTS_URL}/${torneoId}/match`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ turno_index: turnoIndex, match_index: matchIndex, vincitore, punteggio })
-      });
-      if (res.ok) {
-        await Promise.all([caricaTornei(), caricaPartite()]);
-      }
+    async function apriModificaMatchTorneo(torneoId, rIdx, mIdx) {
+      const m = torneiCache.find(t => t.id === torneoId)?.bracket?.[rIdx]?.[mIdx]; if (!m) return;
+      const scelta = prompt(`Vincitore (${m.giocatore_a} oppure ${m.giocatore_b}):`, m.vincitore || m.giocatore_a);
+      if (!scelta) return;
+      const vincitore = scelta.trim();
+      if (vincitore !== m.giocatore_a && vincitore !== m.giocatore_b) { alert("Inserisci esattamente uno dei due giocatori."); return; }
+      const punteggio = prompt("Punteggio (es. 6-4 6-3):", m.punteggio || "") ?? "";
+      const res = await fetch(`${TOURNAMENTS_URL}/${torneoId}/match`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ turno_index: rIdx, match_index: mIdx, vincitore, punteggio }) });
+      if (res.ok) { await Promise.all([caricaTornei(), caricaPartite()]); }
     }
 
     async function eliminaTorneoCorrente() {
       if (!torneoSelezionatoId || !confirm("Eliminare il torneo selezionato?")) return;
       const res = await fetch(`${TOURNAMENTS_URL}/${torneoSelezionatoId}`, { method: "DELETE" });
-      if (res.ok) { torneoSelezionatoId = null; await caricaTornei(); }
+      if (res.ok) { torneoSelezionatoId = null; await Promise.all([caricaTornei(), caricaPartite()]); }
     }
 
-    document.getElementById("formTorneo").addEventListener("submit", async (e) => {
+    document.getElementById("formTorneo").addEventListener("submit", async e => {
       e.preventDefault();
-      const checked = Array.from(document.querySelectorAll(".chk-torneo-player:checked")).map(c => c.value);
-      const giocatori = [...checked, ...ospitiTorneo];
+      const giocatori = [...Array.from(document.querySelectorAll(".chk-torneo-player:checked")).map(c => c.value), ...ospitiTorneo];
       const fb = document.getElementById("feedbackTorneo");
-      const res = await fetch(TOURNAMENTS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          campionato_id: campionatoAttivoId,
-          nome: document.getElementById("nomeTorneo").value.trim(),
-          formato: document.getElementById("formatoTorneo").value,
-          categoria_atp: document.getElementById("categoriaTorneo").value,
-          superficie: document.getElementById("superficieTorneo").value,
-          giocatori
-        })
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        fb.textContent = err.detail || "Errore creazione torneo.";
-        fb.className = "msg err";
-        return;
-      }
-      const creato = await res.json();
-      torneoSelezionatoId = creato.id;
-      ospitiTorneo = [];
-      renderOspitiTorneo();
-      document.querySelectorAll(".chk-torneo-player").forEach(c => { c.checked = false; });
-      aggiornaContatoreTorneo();
-      fb.textContent = "Tabellone generato con seed #1/#2 agli estremi opposti!";
-      fb.className = "msg ok";
-      await caricaTornei();
+      const res = await fetch(TOURNAMENTS_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campionato_id: campionatoAttivoId, nome: document.getElementById("nomeTorneo").value.trim(), formato: document.getElementById("formatoTorneo").value, categoria_atp: document.getElementById("categoriaTorneo").value, superficie: document.getElementById("superficieTorneo").value, giocatori }) });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); fb.textContent = err.detail || "Errore."; fb.className = "msg err"; return; }
+      const creato = await res.json(); torneoSelezionatoId = creato.id; ospitiTorneo = []; renderOspitiTorneo();
+      document.querySelectorAll(".chk-torneo-player").forEach(c => { c.checked = false; }); aggiornaContatoreTorneo();
+      fb.textContent = "Tabellone generato!"; fb.className = "msg ok"; await caricaTornei();
     });
 
     // SEGNAPUNTI LIVE
     const SCALA_PUNTI = ["0", "15", "30", "40"];
-    function altroGiocatore(g) { return g === "A" ? "B" : "A"; }
-    function creaStatoMatchLive(primaBattuta = "A") {
-      const b = primaBattuta === "B" ? "B" : "A";
-      return { setCorrente: 1, gameA: [0,0,0], gameB: [0,0,0], setVintiA: 0, setVintiB: 0, setCompletati: [false,false,false], matchFinito: false, vincitoreMatch: null, primaBattutaMatch: b, battitoreCorrente: b, tieBreakAttivo: false, tieBreakIniziatoDa: b, tbPuntiA: 0, tbPuntiB: 0, stepA: 0, stepB: 0, vantaggio: null, cronologia: [] };
-    }
-    let liveState = creaStatoMatchLive("A");
+    const altro = g => g === "A" ? "B" : "A";
+    function creaLive(b = "A") { return { setCorrente: 1, gameA: [0,0,0], gameB: [0,0,0], setVintiA: 0, setVintiB: 0, setCompletati: [false,false,false], matchFinito: false, vincitoreMatch: null, primaBattutaMatch: b, battitoreCorrente: b, tieBreakAttivo: false, tieBreakIniziatoDa: b, tbPuntiA: 0, tbPuntiB: 0, stepA: 0, stepB: 0, vantaggio: null, cronologia: [] }; }
+    let liveState = creaLive("A");
     document.getElementById("dataPartita").valueAsDate = new Date();
-
-    function èInizioPartita() { return !liveState.matchFinito && liveState.setCorrente === 1 && liveState.gameA[0] === 0 && liveState.gameB[0] === 0 && liveState.stepA === 0 && liveState.stepB === 0 && !liveState.tieBreakAttivo && liveState.cronologia.length === 0; }
-    function calcolaBattitoreTieBreak(iniziatore, punti) { if (punti <= 0) return iniziatore; return Math.floor((punti - 1) / 2) % 2 === 0 ? altroGiocatore(iniziatore) : iniziatore; }
-    function descriviBattutaTieBreak(iniziatore, punti) {
-      const b = calcolaBattitoreTieBreak(iniziatore, punti);
-      const nome = b === "A" ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
-      return punti === 0 ? `${nome} (1 battuta iniziale)` : `${nome} (${((punti - 1) % 2) + 1}ª di 2 battute)`;
-    }
-    function impostaPrimaBattutaMatch(g) { liveState.primaBattutaMatch = g; if (èInizioPartita()) liveState.battitoreCorrente = g; renderSegnapuntiLive(); }
-    function impostaBattitoreManuale(g) { liveState.battitoreCorrente = g; if (èInizioPartita()) liveState.primaBattutaMatch = g; if (liveState.tieBreakAttivo && (liveState.tbPuntiA + liveState.tbPuntiB) === 0) liveState.tieBreakIniziatoDa = g; renderSegnapuntiLive(); }
-    function cambiaBattuta() { if (!liveState.matchFinito) impostaBattitoreManuale(altroGiocatore(liveState.battitoreCorrente)); }
-
-    function sincronizzaFormConStatoLive() {
-      const totalSets = parseInt(selectMaxSet.value, 10) === 1 ? 1 : 3;
-      for (let i = 1; i <= totalSets; i++) {
-        const idx = i - 1;
-        const inpA = document.getElementById(`set${i}A`), inpB = document.getElementById(`set${i}B`);
-        if (i < liveState.setCorrente || liveState.gameA[idx] > 0 || liveState.gameB[idx] > 0 || liveState.setCompletati[idx]) {
-          inpA.value = liveState.gameA[idx]; inpB.value = liveState.gameB[idx];
-        }
-      }
-    }
-
+    function impostaPrimaBattutaMatch(g) { liveState.primaBattutaMatch = g; liveState.battitoreCorrente = g; renderSegnapuntiLive(); }
+    function impostaBattitoreManuale(g) { liveState.battitoreCorrente = g; renderSegnapuntiLive(); }
+    function cambiaBattuta() { if (!liveState.matchFinito) { liveState.battitoreCorrente = altro(liveState.battitoreCorrente); renderSegnapuntiLive(); } }
     function renderSegnapuntiLive() {
-      const totalSets = parseInt(selectMaxSet.value, 10) === 1 ? 1 : 3;
-      const idx = liveState.setCorrente - 1;
-      const nomeA = selectA.value || "Giocatore A", nomeB = selectB.value || "Giocatore B";
-      const nomeBatt = liveState.battitoreCorrente === "A" ? nomeA : nomeB;
-      let labelA = SCALA_PUNTI[liveState.stepA], labelB = SCALA_PUNTI[liveState.stepB], stato = `Battuta ${nomeBatt}`;
-      puntiLiveAEl.classList.remove("adv"); puntiLiveBEl.classList.remove("adv");
-      statoGameBadge.classList.toggle("tiebreak", liveState.tieBreakAttivo && !liveState.matchFinito);
-      if (liveState.matchFinito) stato = `Finita · ${liveState.vincitoreMatch}`;
-      else if (liveState.tieBreakAttivo) { labelA = String(liveState.tbPuntiA); labelB = String(liveState.tbPuntiB); stato = `TIE-BREAK · ${descriviBattutaTieBreak(liveState.tieBreakIniziatoDa, liveState.tbPuntiA + liveState.tbPuntiB)}`; }
-      else if (liveState.vantaggio === "A") { labelA = "AD"; labelB = "40"; stato = `Vantaggio ${nomeA}`; puntiLiveAEl.classList.add("adv"); }
-      else if (liveState.vantaggio === "B") { labelA = "40"; labelB = "AD"; stato = `Vantaggio ${nomeB}`; puntiLiveBEl.classList.add("adv"); }
-      puntiLiveAEl.textContent = labelA; puntiLiveBEl.textContent = labelB;
-      boxLiveA.classList.toggle("serving", !liveState.matchFinito && liveState.battitoreCorrente === "A");
-      boxLiveB.classList.toggle("serving", !liveState.matchFinito && liveState.battitoreCorrente === "B");
-      selectPrimaBattuta.disabled = !èInizioPartita();
-      selectBattitore.disabled = liveState.matchFinito || (liveState.tieBreakAttivo && (liveState.tbPuntiA + liveState.tbPuntiB) > 0);
-      gameLiveAEl.textContent = `Game nel ${liveState.setCorrente}° set: ${liveState.gameA[idx] ?? 0}`;
-      gameLiveBEl.textContent = `Game nel ${liveState.setCorrente}° set: ${liveState.gameB[idx] ?? 0}`;
-      statoGameBadge.textContent = `${liveState.setCorrente}° Set · ${stato}`;
-      riepilogoSetVinti.textContent = `Set vinti: ${nomeA} ${liveState.setVintiA} - ${liveState.setVintiB} ${nomeB}`;
-      liveSetsStrip.innerHTML = Array.from({ length: totalSets }, (_, i) => `<span class="set-chip ${liveState.setCompletati[i] ? "done-set" : (liveState.setCorrente === i + 1 ? "active-set" : "")}">${i + 1}° Set: ${liveState.gameA[i]}-${liveState.gameB[i]}</span>`).join("");
-      btnPuntoA.disabled = liveState.matchFinito; btnPuntoB.disabled = liveState.matchFinito;
+      const idx = liveState.setCorrente - 1, nA = selectA.value || "A", nB = selectB.value || "B";
+      document.getElementById("puntiLiveA").textContent = liveState.tieBreakAttivo ? liveState.tbPuntiA : (liveState.vantaggio === "A" ? "AD" : SCALA_PUNTI[liveState.stepA]);
+      document.getElementById("puntiLiveB").textContent = liveState.tieBreakAttivo ? liveState.tbPuntiB : (liveState.vantaggio === "B" ? "AD" : SCALA_PUNTI[liveState.stepB]);
+      document.getElementById("boxLiveA").classList.toggle("serving", liveState.battitoreCorrente === "A");
+      document.getElementById("boxLiveB").classList.toggle("serving", liveState.battitoreCorrente === "B");
+      document.getElementById("gameLiveA").textContent = `Game nel ${liveState.setCorrente}° set: ${liveState.gameA[idx]}`;
+      document.getElementById("gameLiveB").textContent = `Game nel ${liveState.setCorrente}° set: ${liveState.gameB[idx]}`;
+      document.getElementById("riepilogoSetVinti").textContent = `Set vinti: ${nA} ${liveState.setVintiA} - ${liveState.setVintiB} ${nB}`;
+      document.getElementById("statoGameBadge").textContent = liveState.matchFinito ? `Finita · ${liveState.vincitoreMatch}` : `${liveState.setCorrente}° Set`;
     }
-
-    function chiudiSetCorrente(vinc, gA, gB) {
-      const maxSet = parseInt(selectMaxSet.value, 10);
-      const idx = liveState.setCorrente - 1;
-      const eraTb = liveState.tieBreakAttivo, initTb = liveState.tieBreakIniziatoDa;
-      liveState.gameA[idx] = gA; liveState.gameB[idx] = gB; liveState.setCompletati[idx] = true;
-      liveState.tieBreakAttivo = false; liveState.tbPuntiA = 0; liveState.tbPuntiB = 0; liveState.stepA = 0; liveState.stepB = 0; liveState.vantaggio = null;
-      if (vinc === "A") liveState.setVintiA++; else liveState.setVintiB++;
-      sincronizzaFormConStatoLive();
-      const needed = maxSet === 1 ? 1 : 2;
-      if (liveState.setVintiA >= needed || liveState.setVintiB >= needed) {
-        liveState.matchFinito = true;
-        liveState.vincitoreMatch = liveState.setVintiA > liveState.setVintiB ? (selectA.value || "Giocatore A") : (selectB.value || "Giocatore B");
-        return;
-      }
-      if (liveState.setCorrente < (maxSet === 1 ? 1 : 3)) {
-        liveState.setCorrente++;
-        if (eraTb) liveState.battitoreCorrente = altroGiocatore(initTb);
-      }
-    }
-
-    function assegnaGameNormaleLive(g) {
-      const idx = liveState.setCorrente - 1;
-      if (g === "A") liveState.gameA[idx]++; else liveState.gameB[idx]++;
-      liveState.battitoreCorrente = altroGiocatore(liveState.battitoreCorrente);
-      const gA = liveState.gameA[idx], gB = liveState.gameB[idx];
-      if (gA >= 6 && gA - gB >= 2) chiudiSetCorrente("A", gA, gB);
-      else if (gB >= 6 && gB - gA >= 2) chiudiSetCorrente("B", gA, gB);
-      else if (gA === 6 && gB === 6) {
-        liveState.tieBreakAttivo = true; liveState.tieBreakIniziatoDa = liveState.battitoreCorrente;
-        liveState.tbPuntiA = 0; liveState.tbPuntiB = 0; liveState.battitoreCorrente = calcolaBattitoreTieBreak(liveState.tieBreakIniziatoDa, 0);
-      }
-      sincronizzaFormConStatoLive();
-    }
-
     function segnaPunto(g) {
       if (liveState.matchFinito) return;
       liveState.cronologia.push(JSON.parse(JSON.stringify({ ...liveState, cronologia: [] })));
-      if (liveState.tieBreakAttivo) {
-        if (g === "A") liveState.tbPuntiA++; else liveState.tbPuntiB++;
-        if (liveState.tbPuntiA >= 7 && liveState.tbPuntiA - liveState.tbPuntiB >= 2) chiudiSetCorrente("A", 7, 6);
-        else if (liveState.tbPuntiB >= 7 && liveState.tbPuntiB - liveState.tbPuntiA >= 2) chiudiSetCorrente("B", 6, 7);
-        else liveState.battitoreCorrente = calcolaBattitoreTieBreak(liveState.tieBreakIniziatoDa, liveState.tbPuntiA + liveState.tbPuntiB);
-        renderSegnapuntiLive(); return;
-      }
-      const opp = altroGiocatore(g), sG = g === "A" ? liveState.stepA : liveState.stepB, sO = g === "A" ? liveState.stepB : liveState.stepA;
-      if (liveState.vantaggio === g) { liveState.stepA = 0; liveState.stepB = 0; liveState.vantaggio = null; assegnaGameNormaleLive(g); }
+      if (liveState.tieBreakAttivo) { if (g === "A") liveState.tbPuntiA++; else liveState.tbPuntiB++; if ((liveState.tbPuntiA >= 7 && liveState.tbPuntiA - liveState.tbPuntiB >= 2) || (liveState.tbPuntiB >= 7 && liveState.tbPuntiB - liveState.tbPuntiA >= 2)) chiudiSet(g, g === "A" ? 7 : 6, g === "A" ? 6 : 7); renderSegnapuntiLive(); return; }
+      const opp = altro(g), sG = g === "A" ? liveState.stepA : liveState.stepB, sO = g === "A" ? liveState.stepB : liveState.stepA;
+      if (liveState.vantaggio === g) { liveState.stepA = liveState.stepB = 0; liveState.vantaggio = null; gameLive(g); }
       else if (liveState.vantaggio === opp) liveState.vantaggio = null;
       else if (sG === 3 && sO === 3) liveState.vantaggio = g;
-      else if (sG === 3) { liveState.stepA = 0; liveState.stepB = 0; liveState.vantaggio = null; assegnaGameNormaleLive(g); }
+      else if (sG === 3) { liveState.stepA = liveState.stepB = 0; liveState.vantaggio = null; gameLive(g); }
       else { if (g === "A") liveState.stepA++; else liveState.stepB++; }
       renderSegnapuntiLive();
     }
-
-    function annullaUltimoPunto() {
-      const prec = liveState.cronologia.pop();
-      if (!prec) return;
-      const cron = liveState.cronologia;
-      liveState = { ...prec, cronologia: cron };
-      renderSegnapuntiLive();
+    function gameLive(g) {
+      const idx = liveState.setCorrente - 1;
+      if (g === "A") liveState.gameA[idx]++; else liveState.gameB[idx]++;
+      liveState.battitoreCorrente = altro(liveState.battitoreCorrente);
+      const gA = liveState.gameA[idx], gB = liveState.gameB[idx];
+      if (gA >= 6 && gA - gB >= 2) chiudiSet("A", gA, gB);
+      else if (gB >= 6 && gB - gA >= 2) chiudiSet("B", gA, gB);
+      else if (gA === 6 && gB === 6) { liveState.tieBreakAttivo = true; liveState.tieBreakIniziatoDa = liveState.battitoreCorrente; liveState.tbPuntiA = liveState.tbPuntiB = 0; }
+      document.getElementById(`set${liveState.setCorrente}A`).value = gA; document.getElementById(`set${liveState.setCorrente}B`).value = gB;
     }
-
-    function azzeraMatchLive() {
-      liveState = creaStatoMatchLive(selectPrimaBattuta.value);
-      ["set1A","set1B","set2A","set2B","set3A","set3B"].forEach(id => { const el = document.getElementById(id); if (el && !el.disabled) el.value = ""; });
-      renderSegnapuntiLive();
+    function chiudiSet(v, gA, gB) {
+      const idx = liveState.setCorrente - 1, maxSet = parseInt(selectMaxSet.value, 10);
+      liveState.gameA[idx] = gA; liveState.gameB[idx] = gB; liveState.setCompletati[idx] = true; liveState.tieBreakAttivo = false;
+      if (v === "A") liveState.setVintiA++; else liveState.setVintiB++;
+      const needed = maxSet === 1 ? 1 : 2;
+      if (liveState.setVintiA >= needed || liveState.setVintiB >= needed) { liveState.matchFinito = true; liveState.vincitoreMatch = liveState.setVintiA > liveState.setVintiB ? selectA.value : selectB.value; }
+      else if (liveState.setCorrente < (maxSet === 1 ? 1 : 3)) liveState.setCorrente++;
     }
+    function annullaUltimoPunto() { const p = liveState.cronologia.pop(); if (!p) return; const c = liveState.cronologia; liveState = { ...p, cronologia: c }; renderSegnapuntiLive(); }
+    function azzeraMatchLive() { liveState = creaLive(document.getElementById("selectPrimaBattuta").value); renderSegnapuntiLive(); }
 
-    function aggiornaCampiSetPerModalita() {
-      const isUno = parseInt(selectMaxSet.value, 10) === 1;
-      set2A.required = !isUno; set2B.required = !isUno; set2A.disabled = isUno; set2B.disabled = isUno;
-      boxSet2.classList.toggle("disabled-set", isUno);
-      set3A.disabled = isUno; set3B.disabled = isUno; boxSet3.classList.toggle("disabled-set", isUno);
-      if (isUno) { set2A.value = ""; set2B.value = ""; set3A.value = ""; set3B.value = ""; if (liveState.setCorrente > 1) liveState.setCorrente = 1; }
-      renderSegnapuntiLive();
-    }
-    selectMaxSet.addEventListener("change", aggiornaCampiSetPerModalita);
-    aggiornaCampiSetPerModalita();
-
-    // GIOCATORI
-    function aggiornaSelectGiocatori(valA = null, valB = null) {
-      const precA = valA ?? selectA.value, precB = valB ?? selectB.value;
+    // GIOCATORI, PARTITE, CLASSIFICA
+    function aggiornaSelectGiocatori(a = null, b = null) {
       const nomi = giocatoriCache.map(g => g.nome_completo);
-      if (!nomi.length) { selectA.innerHTML = `<option value="">— Aggiungi un giocatore —</option>`; selectB.innerHTML = selectA.innerHTML; aggiornaIntestazioniScoreboard(); return; }
-      selectA.innerHTML = nomi.map(n => `<option value="${escapaHtml(n)}">${escapaHtml(n)}</option>`).join("");
-      selectB.innerHTML = selectA.innerHTML;
-      selectA.value = nomi.includes(precA) ? precA : nomi[0];
-      selectB.value = nomi.includes(precB) ? precB : (nomi.find(n => n !== selectA.value) || nomi[0]);
-      aggiornaIntestazioniScoreboard();
-    }
-
-    function aggiornaIntestazioniScoreboard() {
-      const nA = selectA.value || "Giocatore A", nB = selectB.value || "Giocatore B";
-      document.getElementById("nomeCardA").textContent = nA; document.getElementById("nomeCardB").textContent = nB;
-      document.getElementById("nomeLiveA").textContent = nA; document.getElementById("nomeLiveB").textContent = nB;
-      selectPrimaBattuta.innerHTML = `<option value="A">${escapaHtml(nA)}</option><option value="B">${escapaHtml(nB)}</option>`;
-      selectBattitore.innerHTML = selectPrimaBattuta.innerHTML;
-      selectPrimaBattuta.value = liveState.primaBattutaMatch; selectBattitore.value = liveState.battitoreCorrente;
+      const html = nomi.map(n => `<option value="${escapaHtml(n)}">${escapaHtml(n)}</option>`).join("");
+      selectA.innerHTML = selectB.innerHTML = html;
+      selectA.value = nomi.includes(a) ? a : (nomi[0] || "");
+      selectB.value = nomi.includes(b) ? b : (nomi.find(n => n !== selectA.value) || nomi[0] || "");
+      document.getElementById("nomeCardA").textContent = document.getElementById("nomeLiveA").textContent = selectA.value || "A";
+      document.getElementById("nomeCardB").textContent = document.getElementById("nomeLiveB").textContent = selectB.value || "B";
       renderSegnapuntiLive();
     }
-    selectA.addEventListener("change", aggiornaIntestazioniScoreboard);
-    selectB.addEventListener("change", aggiornaIntestazioniScoreboard);
-
-    function resettaFormGiocatore(svuota = false) {
-      editingGiocatoreId = null; titoloFormGiocatore.textContent = "Aggiungi nuovo giocatore"; badgeModificaGiocatore.classList.remove("active");
-      btnSubmitGiocatore.textContent = "Aggiungi giocatore"; btnAnnullaGiocatore.style.display = "none";
-      document.getElementById("nomeGiocatore").value = ""; document.getElementById("cognomeGiocatore").value = ""; document.getElementById("noteGiocatore").value = "";
-      if (svuota) feedbackGiocatore.textContent = "";
-    }
-    function annullaModificaGiocatore() { resettaFormGiocatore(true); }
-    function iniziaModificaGiocatore(id) {
-      const g = giocatoriCache.find(x => x.id === id); if (!g) return;
-      editingGiocatoreId = g.id;
-      document.getElementById("nomeGiocatore").value = g.nome; document.getElementById("cognomeGiocatore").value = g.cognome; document.getElementById("noteGiocatore").value = g.note || "";
-      titoloFormGiocatore.textContent = `Modifica: ${g.nome_completo}`; badgeModificaGiocatore.classList.add("active");
-      btnSubmitGiocatore.textContent = "Salva modifiche"; btnAnnullaGiocatore.style.display = "inline-block";
-    }
+    selectA.addEventListener("change", () => aggiornaSelectGiocatori(selectA.value, selectB.value));
+    selectB.addEventListener("change", () => aggiornaSelectGiocatori(selectA.value, selectB.value));
 
     async function caricaGiocatori() {
       const res = await fetch(PLAYERS_URL); if (!res.ok) return;
       giocatoriCache = await res.json();
-      tabellaGiocatori.innerHTML = giocatoriCache.length ? giocatoriCache.map(g => `<tr>
-        <td><strong>${escapaHtml(g.cognome)}</strong></td><td>${escapaHtml(g.nome)}</td>
-        <td>${g.note ? escapaHtml(g.note) : `<span class="note-muted">—</span>`}</td>
-        <td><button type="button" class="btn-edit" onclick="iniziaModificaGiocatore(${g.id})">Modifica</button><button type="button" class="btn-del" onclick="eliminaGiocatore(${g.id})">Elimina</button></td>
-      </tr>`).join("") : `<tr><td colspan="4">Nessun giocatore.</td></tr>`;
-      aggiornaSelectGiocatori();
-      renderCheckGiocatoriTorneo();
+      document.getElementById("tabellaGiocatori").innerHTML = giocatoriCache.map(g => `<tr><td><strong>${escapaHtml(g.cognome)}</strong></td><td>${escapaHtml(g.nome)}</td><td>${g.note ? escapaHtml(g.note) : "—"}</td><td><button class="btn-edit" onclick="iniziaModificaGiocatore(${g.id})">Modifica</button><button class="btn-del" onclick="eliminaGiocatore(${g.id})">Elimina</button></td></tr>`).join("");
+      aggiornaSelectGiocatori(); renderCheckGiocatoriTorneo();
     }
-
-    formGiocatore.addEventListener("submit", async (e) => {
+    function iniziaModificaGiocatore(id) {
+      const g = giocatoriCache.find(x => x.id === id); if (!g) return; editingGiocatoreId = g.id;
+      document.getElementById("nomeGiocatore").value = g.nome; document.getElementById("cognomeGiocatore").value = g.cognome; document.getElementById("noteGiocatore").value = g.note || "";
+      document.getElementById("btnSubmitGiocatore").textContent = "Salva modifiche"; document.getElementById("btnAnnullaGiocatore").style.display = "inline-block";
+    }
+    function annullaModificaGiocatore() { editingGiocatoreId = null; document.getElementById("nomeGiocatore").value = document.getElementById("cognomeGiocatore").value = document.getElementById("noteGiocatore").value = ""; document.getElementById("btnSubmitGiocatore").textContent = "Aggiungi giocatore"; document.getElementById("btnAnnullaGiocatore").style.display = "none"; }
+    document.getElementById("formGiocatore").addEventListener("submit", async e => {
       e.preventDefault();
       const payload = { nome: document.getElementById("nomeGiocatore").value.trim(), cognome: document.getElementById("cognomeGiocatore").value.trim(), note: document.getElementById("noteGiocatore").value.trim() || null };
       const isEdit = editingGiocatoreId !== null;
-      const res = await fetch(isEdit ? `${PLAYERS_URL}/${editingGiocatoreId}` : PLAYERS_URL, { method: isEdit ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      if (!res.ok) { const err = await res.json().catch(() => ({})); feedbackGiocatore.textContent = err.detail || "Errore."; feedbackGiocatore.className = "msg err"; return; }
-      resettaFormGiocatore(false); feedbackGiocatore.textContent = "Salvato!"; feedbackGiocatore.className = "msg ok";
-      await caricaGiocatori(); await caricaPartite();
+      await fetch(isEdit ? `${PLAYERS_URL}/${editingGiocatoreId}` : PLAYERS_URL, { method: isEdit ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      annullaModificaGiocatore(); await caricaGiocatori();
     });
+    async function eliminaGiocatore(id) { if (!confirm("Eliminare?")) return; await fetch(`${PLAYERS_URL}/${id}`, { method: "DELETE" }); await caricaGiocatori(); }
 
-    async function eliminaGiocatore(id) {
-      if (!confirm("Eliminare questo giocatore?")) return;
-      await fetch(`${PLAYERS_URL}/${id}`, { method: "DELETE" });
-      await caricaGiocatori(); await caricaStatistiche();
-    }
+    function formattaPunteggioSet(p) { return (p.max_set ?? 3) === 1 ? `${p.set1_a}-${p.set1_b}` : `${p.set1_a}-${p.set1_b}${p.set2_a !== null ? `, ${p.set2_a}-${p.set2_b}` : ""}${p.set3_a !== null ? `, ${p.set3_a}-${p.set3_b}` : ""}`; }
 
-    // PARTITE, CLASSIFICA, STATISTICHE
-    function resettaForm(svuota = false) {
-      editingId = null; titoloForm.textContent = "Registra nuova partita"; badgeModifica.classList.remove("active");
-      btnSubmit.textContent = "Salva partita"; btnAnnulla.style.display = "none";
-      if (campionatoAttivoId) selectCampionatoPartita.value = String(campionatoAttivoId);
-      selectMaxSet.value = "3"; aggiornaCampiSetPerModalita(); azzeraMatchLive();
-      if (svuota) feedback.textContent = "";
-    }
-    function annullaModifica() { resettaForm(true); }
-
-    function iniziaModifica(id) {
-      const p = partiteCache.find(x => x.id === id); if (!p) return;
-      editingId = p.id;
-      if (p.campionato_id) selectCampionatoPartita.value = String(p.campionato_id);
-      document.getElementById("dataPartita").value = p.data_partita;
-      selectCategoriaAtp.value = p.categoria_atp || "ATP 250";
-      selectSuperficie.value = p.superficie || "Cemento";
-      selectMaxSet.value = String(p.max_set ?? 3); aggiornaCampiSetPerModalita();
-      aggiornaSelectGiocatori(p.giocatore_a, p.giocatore_b);
-      document.getElementById("set1A").value = p.set1_a ?? ""; document.getElementById("set1B").value = p.set1_b ?? "";
-      document.getElementById("set2A").value = p.set2_a ?? ""; document.getElementById("set2B").value = p.set2_b ?? "";
-      document.getElementById("set3A").value = p.set3_a ?? ""; document.getElementById("set3B").value = p.set3_b ?? "";
-      titoloForm.textContent = `Modifica partita #${p.id}`; badgeModifica.classList.add("active");
-      btnSubmit.textContent = "Aggiorna partita"; btnAnnulla.style.display = "inline-block";
-      apriSezione("nuova-partita");
-    }
-
-    function formattaPunteggioSet(p) {
-      if ((p.max_set ?? 3) === 1) return `${p.set1_a}-${p.set1_b} (1 set)`;
-      return `${p.set1_a}-${p.set1_b}${p.set2_a !== null ? `, ${p.set2_a}-${p.set2_b}` : ""}${p.set3_a !== null ? `, ${p.set3_a}-${p.set3_b}` : ""}`;
-    }
-
-    async function caricaStatistiche() {
-      const query = campionatoAttivoId ? `?campionato_id=${campionatoAttivoId}` : "";
-      const res = await fetch(`${STATS_URL}${query}`); if (!res.ok) return;
-      const giocatori = Object.values(await res.json()).sort((a, b) => b.punti_totali - a.punti_totali || b.partite_vinte - a.partite_vinte);
-      tabellaClassifica.innerHTML = giocatori.length ? giocatori.map((s, i) => `<tr>
-        <td><span class="rank-badge ${i === 0 ? "rank-1" : i === 1 ? "rank-2" : i === 2 ? "rank-3" : ""}">${i + 1}°</span></td>
-        <td><strong>${escapaHtml(s.giocatore)}</strong></td><td><span class="pts-pill">${s.punti_totali} pt</span></td>
-        <td>${s.partite_vinte}</td><td>${s.partite_giocate}</td><td>${s.percentuale_vittorie}%</td>
-      </tr>`).join("") : `<tr><td colspan="6">Nessun dato in questo campionato.</td></tr>`;
-      statsBody.innerHTML = giocatori.length ? giocatori.map(s => `<tr>
-        <td><strong>${escapaHtml(s.giocatore)}</strong></td><td>${s.partite_vinte} / ${s.partite_giocate}</td><td>${s.percentuale_vittorie}%</td>
-        <td>${s.set_vinti} - ${s.set_persi}</td><td>${s.game_vinti} - ${s.game_persi}</td><td><span class="pts-pill">${s.punti_totali} pt</span></td>
-      </tr>`).join("") : `<tr><td colspan="6">Nessun dato in questo campionato.</td></tr>`;
+    function renderTabellaPartite() {
+      const filtro = document.getElementById("filtroTipoPartite")?.value || "tutte";
+      const badgeCampioni = document.getElementById("badgeCampioniStorico");
+      const campioni = torneiCache.map(t => ({ nome: t.nome, vincitore: t.bracket?.[t.bracket.length - 1]?.[0]?.vincitore })).filter(x => x.vincitore);
+      if (badgeCampioni) {
+        if (campioni.length) { badgeCampioni.style.display = "inline-block"; badgeCampioni.textContent = "Campioni: " + campioni.map(c => `${c.nome} (${c.vincitore})`).join(" · "); }
+        else badgeCampioni.style.display = "none";
+      }
+      const filtrare = partiteCache.filter(p => {
+        const isTorneo = (p.categoria_atp || "").startsWith("Torneo #");
+        if (filtro === "tornei") return isTorneo;
+        if (filtro === "singole") return !isTorneo;
+        return true;
+      });
+      tbody.innerHTML = filtrare.length ? filtrare.map(p => `<tr><td>${escapaHtml(p.data_partita)}</td><td>${badgeCategoria(p.categoria_atp)}</td><td>${badgeSuperficie(p.superficie)}</td><td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td><td><strong>${escapaHtml(formattaPunteggioSet(p))}</strong></td><td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td><td><span class="pts-pill">${p.punti_a} - ${p.punti_b}</span></td><td><button class="btn-edit" onclick="iniziaModifica(${p.id})">Modifica</button><button class="btn-del" onclick="eliminaPartita(${p.id})">Elimina</button></td></tr>`).join("") : `<tr><td colspan="8">Nessuna partita.</td></tr>`;
     }
 
     async function caricaPartite() {
       try {
-        const query = campionatoAttivoId ? `?campionato_id=${campionatoAttivoId}` : "";
-        const res = await fetch(`${API_URL}${query}`); if (!res.ok) throw new Error();
+        const q = campionatoAttivoId ? `?campionato_id=${campionatoAttivoId}` : "";
+        const res = await fetch(`${API_URL}${q}`); if (!res.ok) throw new Error();
         partiteCache = await res.json(); nascondiAvvisoRete();
+        renderTabellaPartite();
+        document.getElementById("tabellaUltimePartite").innerHTML = partiteCache.slice(0, 3).map(p => `<tr><td>${escapaHtml(p.data_partita)}</td><td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td><td>${escapaHtml(formattaPunteggioSet(p))}</td><td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td></tr>`).join("") || `<tr><td colspan="4">Nessuna partita.</td></tr>`;
+        const sRes = await fetch(`${STATS_URL}${q}`); if (!sRes.ok) return;
+        const list = Object.values(await sRes.json()).sort((a, b) => b.punti_totali - a.punti_totali);
+        document.getElementById("tabellaClassifica").innerHTML = list.map((s, i) => `<tr><td><span class="rank-badge ${i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}">${i+1}°</span></td><td><strong>${escapaHtml(s.giocatore)}</strong></td><td><span class="pts-pill">${s.punti_totali} pt</span></td><td>${s.partite_vinte}</td><td>${s.partite_giocate}</td><td>${s.percentuale_vittorie}%</td></tr>`).join("");
+        statsBody.innerHTML = list.map(s => `<tr><td><strong>${escapaHtml(s.giocatore)}</strong></td><td>${s.partite_vinte} / ${s.partite_giocate}</td><td>${s.percentuale_vittorie}%</td><td>${s.set_vinti} - ${s.set_persi}</td><td>${s.game_vinti} - ${s.game_persi}</td><td><span class="pts-pill">${s.punti_totali} pt</span></td></tr>`).join("");
+      } catch (_) { mostraAvvisoRete(`Impossibile raggiungere il backend su ${BASE_API}.`); }
+    }
 
-        const nA = selectA.value || "Giocatore A", nB = selectB.value || "Giocatore B";
-        let pA = 0, pB = 0, vA = 0, vB = 0;
-        partiteCache.forEach(p => {
-          if (p.giocatore_a === nA) { pA += p.punti_a; if (p.vincitore === nA) vA++; }
-          else if (p.giocatore_b === nA) { pA += p.punti_b; if (p.vincitore === nA) vA++; }
-          if (p.giocatore_a === nB) { pB += p.punti_a; if (p.vincitore === nB) vB++; }
-          else if (p.giocatore_b === nB) { pB += p.punti_b; if (p.vincitore === nB) vB++; }
-        });
-        document.getElementById("totPuntiA").textContent = pA; document.getElementById("totPuntiB").textContent = pB;
-        document.getElementById("vittorieA").textContent = `${vA} vittorie`; document.getElementById("vittorieB").textContent = `${vB} vittorie`;
-        document.getElementById("cardA").classList.toggle("leader", pA > pB); document.getElementById("cardB").classList.toggle("leader", pB > pA);
+    function iniziaModifica(id) {
+      const p = partiteCache.find(x => x.id === id); if (!p) return; editingId = p.id;
+      document.getElementById("dataPartita").value = p.data_partita; selectCategoriaAtp.value = p.categoria_atp; selectSuperficie.value = p.superficie; selectMaxSet.value = String(p.max_set ?? 3);
+      aggiornaSelectGiocatori(p.giocatore_a, p.giocatore_b);
+      document.getElementById("set1A").value = p.set1_a; document.getElementById("set1B").value = p.set1_b;
+      document.getElementById("set2A").value = p.set2_a ?? ""; document.getElementById("set2B").value = p.set2_b ?? "";
+      document.getElementById("set3A").value = p.set3_a ?? ""; document.getElementById("set3B").value = p.set3_b ?? "";
+      document.getElementById("btnSubmit").textContent = "Aggiorna partita"; document.getElementById("btnAnnulla").style.display = "inline-block";
+      apriSezione("nuova-partita");
+    }
+    function annullaModifica() { editingId = null; document.getElementById("btnSubmit").textContent = "Salva partita"; document.getElementById("btnAnnulla").style.display = "none"; azzeraMatchLive(); }
+    function aggiornaBannerTorneoLive() {
+      const banner = document.getElementById("torneoLiveBanner");
+      const det = document.getElementById("torneoLiveDettagli");
+      if (!banner || !det) return;
+      if (!torneoLiveContext) { banner.style.display = "none"; det.textContent = ""; return; }
+      banner.style.display = "flex";
+      det.textContent = `${torneoLiveContext.nomeTorneo} · ${torneoLiveContext.turnoLabel} · ${torneoLiveContext.giocatoreA} vs ${torneoLiveContext.giocatoreB}`;
+    }
 
-        tbody.innerHTML = partiteCache.length ? partiteCache.map(p => `<tr>
-          <td>${escapaHtml(p.data_partita)}</td><td>${badgeCategoria(p.categoria_atp)}</td><td>${badgeSuperficie(p.superficie)}</td>
-          <td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
-          <td><strong>${escapaHtml(formattaPunteggioSet(p))}</strong></td><td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td>
-          <td><span class="pts-pill">${p.punti_a} - ${p.punti_b}</span></td>
-          <td><button class="btn-edit" onclick="iniziaModifica(${p.id})">Modifica</button><button class="btn-del" onclick="eliminaPartita(${p.id})">Elimina</button></td>
-        </tr>`).join("") : `<tr><td colspan="8">Nessuna partita in questo campionato.</td></tr>`;
+    function annullaContestoTorneoLive() {
+      torneoLiveContext = null;
+      aggiornaBannerTorneoLive();
+    }
 
-        tabellaUltimePartite.innerHTML = partiteCache.length ? partiteCache.slice(0, 3).map(p => `<tr>
-          <td>${escapaHtml(p.data_partita)}</td><td><strong>${escapaHtml(p.giocatore_a)}</strong> vs <strong>${escapaHtml(p.giocatore_b)}</strong></td>
-          <td><strong>${escapaHtml(formattaPunteggioSet(p))}</strong></td><td><span class="winner-badge">${escapaHtml(p.vincitore)}</span></td>
-        </tr>`).join("") : `<tr><td colspan="4">Nessuna partita registrata.</td></tr>`;
-
-        await caricaStatistiche();
-      } catch (_) {
-        mostraAvvisoRete(`Impossibile raggiungere il backend su ${BASE_API}.`);
+    function assicuraOpzioneGiocatore(selectEl, nome) {
+      if (!nome) return;
+      const exists = Array.from(selectEl.options).some(o => o.value === nome);
+      if (!exists) {
+        const opt = document.createElement("option");
+        opt.value = nome;
+        opt.textContent = `${nome} (ospite)`;
+        selectEl.appendChild(opt);
       }
     }
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const campId = parseInt(selectCampionatoPartita.value, 10) || campionatoAttivoId;
-      const maxSet = parseInt(selectMaxSet.value, 10);
-      const val = id => { const v = document.getElementById(id).value; return v === "" ? null : parseInt(v, 10); };
-      const payload = {
-        campionato_id: campId, data_partita: document.getElementById("dataPartita").value,
-        giocatore_a: selectA.value, giocatore_b: selectB.value,
-        categoria_atp: selectCategoriaAtp.value, superficie: selectSuperficie.value, max_set: maxSet,
-        set1_a: val("set1A"), set1_b: val("set1B"),
-        set2_a: maxSet === 3 ? val("set2A") : null, set2_b: maxSet === 3 ? val("set2B") : null,
-        set3_a: maxSet === 3 ? val("set3A") : null, set3_b: maxSet === 3 ? val("set3B") : null
-      };
-      const isEdit = editingId !== null;
-      const res = await fetch(isEdit ? `${API_URL}/${editingId}` : API_URL, { method: isEdit ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      if (!res.ok) { const err = await res.json().catch(() => ({})); feedback.textContent = Array.isArray(err.detail) ? err.detail.map(d => d.msg).join(", ") : (err.detail || "Errore."); feedback.className = "msg err"; return; }
-      resettaForm(false); feedback.textContent = "Partita salvata!"; feedback.className = "msg ok";
-      await caricaCampionati(); await caricaPartite();
-    });
+    function giocaMatchTorneoLive(torneoId, rIdx, mIdx) {
+      const torneo = torneiCache.find(t => t.id === torneoId);
+      const m = torneo?.bracket?.[rIdx]?.[mIdx];
+      if (!torneo || !m || !m.giocatore_a || !m.giocatore_b) return;
 
-    async function eliminaPartita(id) {
-      if (!confirm("Eliminare questa partita?")) return;
-      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
-      await caricaCampionati(); await caricaPartite();
+      torneoLiveContext = {
+        torneoId,
+        rIdx,
+        mIdx,
+        nomeTorneo: torneo.nome,
+        turnoLabel: nomeTurno(rIdx, torneo.bracket.length),
+        giocatoreA: m.giocatore_a,
+        giocatoreB: m.giocatore_b
+      };
+
+      editingId = null;
+      document.getElementById("btnSubmit").textContent = "Salva partita e aggiorna torneo";
+      document.getElementById("btnAnnulla").style.display = "none";
+      if (torneo.campionato_id) selectCampionatoPartita.value = String(torneo.campionato_id);
+      selectSuperficie.value = torneo.superficie || "Cemento";
+
+      assicuraOpzioneGiocatore(selectA, m.giocatore_a);
+      assicuraOpzioneGiocatore(selectB, m.giocatore_b);
+      selectA.value = m.giocatore_a;
+      selectB.value = m.giocatore_b;
+      document.getElementById("nomeCardA").textContent = document.getElementById("nomeLiveA").textContent = m.giocatore_a;
+      document.getElementById("nomeCardB").textContent = document.getElementById("nomeLiveB").textContent = m.giocatore_b;
+
+      ["set1A","set1B","set2A","set2B","set3A","set3B"].forEach(id => { document.getElementById(id).value = ""; });
+      azzeraMatchLive();
+      aggiornaBannerTorneoLive();
+      apriSezione("nuova-partita");
     }
 
+    function formattaPunteggioDaPayload(payload) {
+      const parti = [`${payload.set1_a}-${payload.set1_b}`];
+      if (payload.max_set === 3 && payload.set2_a !== null && payload.set2_b !== null) parti.push(`${payload.set2_a}-${payload.set2_b}`);
+      if (payload.max_set === 3 && payload.set3_a !== null && payload.set3_b !== null) parti.push(`${payload.set3_a}-${payload.set3_b}`);
+      return parti.join(" ");
+    }
+
+    document.getElementById("formPartita").addEventListener("submit", async e => {
+      e.preventDefault();
+      const maxSet = parseInt(selectMaxSet.value, 10), val = id => { const v = document.getElementById(id).value; return v === "" ? null : parseInt(v, 10); };
+      const payload = { campionato_id: parseInt(selectCampionatoPartita.value, 10) || campionatoAttivoId, data_partita: document.getElementById("dataPartita").value, giocatore_a: selectA.value, giocatore_b: selectB.value, categoria_atp: selectCategoriaAtp.value, superficie: selectSuperficie.value, max_set: maxSet, set1_a: val("set1A"), set1_b: val("set1B"), set2_a: maxSet === 3 ? val("set2A") : null, set2_b: maxSet === 3 ? val("set2B") : null, set3_a: maxSet === 3 ? val("set3A") : null, set3_b: maxSet === 3 ? val("set3B") : null };
+      const isEdit = editingId !== null;
+      const res = await fetch(isEdit ? `${API_URL}/${editingId}` : API_URL, { method: isEdit ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (!res.ok) return;
+      const salvata = await res.json();
+
+      if (!isEdit && torneoLiveContext) {
+        const ctx = torneoLiveContext;
+        const vincitore = salvata.vincitore;
+        const punteggio = formattaPunteggioDaPayload(payload);
+        const tRes = await fetch(`${TOURNAMENTS_URL}/${ctx.torneoId}/match`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ turno_index: ctx.rIdx, match_index: ctx.mIdx, vincitore, punteggio })
+        });
+        torneoLiveContext = null;
+        aggiornaBannerTorneoLive();
+        annullaModifica();
+        await Promise.all([caricaCampionati(), caricaPartite(), caricaTornei()]);
+        if (tRes.ok) {
+          torneoSelezionatoId = ctx.torneoId;
+          apriSezione("tornei");
+        }
+        return;
+      }
+
+      annullaModifica();
+      await Promise.all([caricaCampionati(), caricaPartite()]);
+    });
+    async function eliminaPartita(id) { if (!confirm("Eliminare questa partita?")) return; await fetch(`${API_URL}/${id}`, { method: "DELETE" }); await Promise.all([caricaCampionati(), caricaPartite()]); }
+
     async function inizializzaApp() {
+      renderAnteprimaPuntiTorneo();
       renderSegnapuntiLive();
       await caricaCampionati();
       await caricaGiocatori();

@@ -927,6 +927,7 @@ def aggiorna_match_torneo(torneo_id: int, agg: TorneoMatchUpdate):
             if agg.vincitore not in (match["giocatore_a"], match["giocatore_b"]):
                 raise HTTPException(status_code=400, detail="Vincitore non valido per questo match.")
 
+            vecchio_vincitore = match.get("vincitore")
             match["vincitore"] = agg.vincitore
             match["completato"] = True
             if agg.punteggio is not None:
@@ -938,15 +939,37 @@ def aggiorna_match_torneo(torneo_id: int, agg: TorneoMatchUpdate):
                     next_match["giocatore_a"] = agg.vincitore
                 else:
                     next_match["giocatore_b"] = agg.vincitore
-                next_match["vincitore"] = None
-                next_match["completato"] = False
+
+                if vecchio_vincitore and vecchio_vincitore != agg.vincitore:
+                    next_match["vincitore"] = None
+                    next_match["completato"] = False
+                    next_match["punteggio"] = ""
+                    for t_idx in range(agg.turno_index + 2, len(bracket)):
+                        for m in bracket[t_idx]:
+                            if m["giocatore_a"] == vecchio_vincitore:
+                                m["giocatore_a"] = None
+                            if m["giocatore_b"] == vecchio_vincitore:
+                                m["giocatore_b"] = None
+                            if m["vincitore"] == vecchio_vincitore:
+                                m["vincitore"] = None
+                                m["completato"] = False
+                                m["punteggio"] = ""
+                else:
+                    next_match["vincitore"] = None
+                    next_match["completato"] = False
 
             finale_completata = bool(bracket[-1][0]["completato"] and bracket[-1][0]["vincitore"])
             nuovo_stato = "completato" if finale_completata else "in_corso"
             punti_tot = 0
+            cat_torneo = f"Torneo #{torneo_id} — {torneo['nome']}"
             if finale_completata:
                 mappa = _assegna_punti_torneo_a_partite(cur, torneo, bracket)
                 punti_tot = sum(mappa.values())
+            else:
+                cur.execute(
+                    _sql("DELETE FROM partite WHERE campionato_id = %s AND categoria_atp = %s"),
+                    (torneo["campionato_id"], cat_torneo),
+                )
 
             bracket_json = json.dumps(bracket, ensure_ascii=False)
             cur.execute(
