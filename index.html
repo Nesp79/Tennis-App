@@ -830,6 +830,7 @@
         const ctx = torneoLiveContext;
         const vincitore = salvata.vincitore;
         const punteggio = formattaPunteggioDaPayload(payload);
+        const fb = document.getElementById("feedback");
         const tRes = await fetch(`${TOURNAMENTS_URL}/${ctx.torneoId}/match`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -838,10 +839,18 @@
         torneoLiveContext = null;
         aggiornaBannerTorneoLive();
         annullaModifica();
+        torneoSelezionatoId = ctx.torneoId;
         await Promise.all([caricaCampionati(), caricaPartite(), caricaTornei()]);
         if (tRes.ok) {
-          torneoSelezionatoId = ctx.torneoId;
+          if (fb) {
+            fb.textContent = `Partita salvata: ${vincitore} (${punteggio}) avanzato nel tabellone.`;
+            fb.className = "msg ok";
+          }
           apriSezione("tornei");
+        } else if (fb) {
+          const err = await tRes.json().catch(() => ({}));
+          fb.textContent = err.detail || "Partita salvata, ma errore nell'aggiornamento del tabellone.";
+          fb.className = "msg err";
         }
         return;
       }
